@@ -1,4 +1,4 @@
-// OpenAI API 호출부 — 화면 상태 + 질문을 보내고 { speech, highlight } JSON을 받습니다.
+// OpenAI API 호출부 — 화면 정보 + 질문을 보내고 { speech, highlight, offer_click } JSON을 받습니다.
 
 import OpenAI from "openai";
 import { SYSTEM_PROMPT, RESPONSE_SCHEMA } from "./prompt.js";
@@ -13,16 +13,23 @@ const REASONING_EFFORT = process.env.OPENAI_REASONING_EFFORT ?? "low";
 let client;
 const getClient = () => (client ??= new OpenAI());
 
-const SORRY = { speech: "죄송해요, 잠시 후 다시 말씀해 주세요.", highlight: [] };
+const SORRY = { speech: "죄송해요, 잠시 후 다시 말씀해 주세요.", highlight: [], offer_click: null };
+
+// 확장 프로그램이 감지한 "막힘" 종류 → AI에게 전달할 설명
+const STUCK_TRIGGERS = {
+  idle: "막힘(무응답) — 손님이 한동안 화면을 누르지 않았습니다.",
+  misstap: "막힘(헛터치) — 손님이 버튼이 아닌 곳을 여러 번 눌렀습니다.",
+  repeat: "막힘(같은 동작 반복) — 손님이 이전·취소 같은 버튼을 반복해서 눌렀습니다.",
+};
 
 function buildUserContent({ question, trigger, screenState, history }) {
-  const parts = [`[현재 화면 상태]\n${JSON.stringify(screenState, null, 2)}`];
+  const parts = [`[현재 화면]\n${JSON.stringify(screenState)}`];
   if (history.length > 0) {
     const lines = history.map((t) => `손님: ${t.user}\n안내원: ${t.assistant}`).join("\n");
     parts.push(`[최근 대화]\n${lines}`);
   }
-  if (trigger === "idle") {
-    parts.push("[상황] 무응답 — 손님이 한동안 화면을 누르지 않았습니다.");
+  if (STUCK_TRIGGERS[trigger]) {
+    parts.push(`[상황] ${STUCK_TRIGGERS[trigger]}`);
   } else {
     parts.push(`[손님 질문]\n${question}`);
   }

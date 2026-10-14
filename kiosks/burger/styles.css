@@ -8,9 +8,6 @@
   --primary: #c2410c;
   --primary-ink: #ffffff;
   --selected: #fff1e6;
-  --highlight: #2563eb;
-  --assistant-bg: #1f2937;
-  --assistant-ink: #f9fafb;
   --radius: 18px;
   font-size: 22px;
 }
@@ -122,45 +119,5 @@ h2 { font-size: 1.4rem; margin: 0.5rem 0; }
 .spinner { width: 64px; height: 64px; margin: 0 auto 1rem; border: 8px solid var(--line); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.toast { position: absolute; left: 50%; bottom: 9rem; transform: translateX(-50%); background: #111827; color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; z-index: 30; font-weight: 700; max-width: 90%; text-align: center; }
+.toast { position: absolute; left: 50%; bottom: 2rem; transform: translateX(-50%); background: #111827; color: #fff; padding: 0.8rem 1.2rem; border-radius: 999px; z-index: 30; font-weight: 700; max-width: 90%; text-align: center; }
 .toast[hidden] { display: none; }
-
-/* AI 하이라이트 */
-.ai-highlight {
-  outline: 6px solid var(--highlight);
-  outline-offset: 3px;
-  animation: pulse 1.2s ease-in-out infinite;
-  z-index: 5;
-}
-.ai-highlight::after {
-  content: "👆 여기";
-  position: absolute;
-  top: -1.2em;
-  right: -0.4em;
-  background: var(--highlight);
-  color: #fff;
-  font-size: 0.8rem;
-  font-weight: 800;
-  padding: 0.1em 0.6em;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-@keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(37 99 235 / 0.6); }
-  50% { box-shadow: 0 0 0 14px rgb(37 99 235 / 0); }
-}
-
-/* 음성 안내 영역 */
-.assistant { display: flex; gap: 0.8rem; align-items: stretch; padding: 0.8rem; background: var(--assistant-bg); color: var(--assistant-ink); }
-.mic { flex: 0 0 8.5em; background: #f59e0b; border-color: #f59e0b; color: #111; font-weight: 800; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1em; }
-.mic-icon { font-size: 2rem; }
-.mic.listening { background: #ef4444; border-color: #ef4444; color: #fff; animation: pulse 1s infinite; }
-.mic.thinking { opacity: 0.7; }
-.bubble { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 5.5em; }
-.bubble p { margin: 0; }
-.user-said { color: #9ca3af; font-size: 0.85rem; }
-.ai-said { font-size: 1.15rem; font-weight: 700; }
-.text-ask { display: flex; gap: 0.4rem; margin-top: 0.4rem; }
-.text-ask[hidden] { display: none; }
-.text-ask input { flex: 1; font: inherit; font-size: 0.85rem; padding: 0.3em 0.6em; border-radius: 10px; border: 0; }
-.text-ask button { min-height: auto; padding: 0.3em 0.8em; font-size: 0.85rem; color: #111; }

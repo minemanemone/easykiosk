@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "이지키오스크 도우미",
+  "version": "0.1.0",
+  "description": "고령층을 위한 음성 AI 키오스크 안내 도구 — 어떤 웹 키오스크 위에서도 \"도와줘\"라고 말하면 다음 할 일을 알려 줍니다.",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["http://localhost/*", "http://127.0.0.1/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "이 화면에서 도우미 켜기" },
+  "content_scripts": [
+    {
+      "matches": ["http://localhost/*", "http://127.0.0.1/*"],
+      "exclude_matches": ["http://localhost/", "http://127.0.0.1/"],
+      "js": [
+        "content/screen-reader.js",
+        "content/voice.js",
+        "content/overlay.js",
+        "content/assistant.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
