@@ -1,0 +1,19 @@
+{
+  "name": "easykiosk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "고령층을 위한 음성 AI 기반 키오스크 주문 안내 시스템",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "dev": "node --watch --env-file-if-exists=.env server/index.js",
+    "mock": "node --watch --env-file-if-exists=.env server/index.js --mock"
+  },
+  "engines": {
+    "node": ">=22.9"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "openai": "^7.32.0"
+  }
+}

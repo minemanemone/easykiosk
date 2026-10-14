@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>든든버거 키오스크</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="kiosk">
+    <header class="topbar">
+      <span class="store">🍔 든든버거</span>
+      <button class="btn-home" data-ai-id="btn-home" data-action="go-home">처음으로</button>
+    </header>
+
+    <main class="screens">
+      <!-- 1. 시작: 매장/포장 선택 -->
+      <section id="screen-home" class="screen" data-title="시작 화면 (매장/포장 선택)">
+        <h1 class="hero">어디에서 드시겠어요?</h1>
+        <div class="choice-row">
+          <button class="choice primary" data-ai-id="btn-dine-in" data-action="order-type" data-arg="매장">
+            <span class="choice-emoji">🍽️</span>매장에서 먹기
+          </button>
+          <button class="choice primary" data-ai-id="btn-takeout" data-action="order-type" data-arg="포장">
+            <span class="choice-emoji">🛍️</span>포장하기
+          </button>
+        </div>
+        <p class="hint">모르시는 것이 있으면 아래 <b>🎤 말로 물어보기</b> 버튼을 누르고 말씀해 주세요.</p>
+      </section>
+
+      <!-- 2. 메뉴 선택 -->
+      <section id="screen-menu" class="screen" data-title="메뉴 선택 화면">
+        <nav class="tabs" id="category-tabs"></nav>
+        <div class="menu-grid" id="menu-grid"></div>
+        <div class="bottom-bar">
+          <div class="cart-summary" id="menu-cart-summary"></div>
+          <button class="btn-big primary" data-ai-id="btn-go-cart" data-action="go-cart">장바구니 보기</button>
+        </div>
+      </section>
+
+      <!-- 3. 장바구니 -->
+      <section id="screen-cart" class="screen" data-title="장바구니 화면">
+        <h2>주문하신 메뉴를 확인해 주세요</h2>
+        <ul class="cart-list" id="cart-list"></ul>
+        <div class="total" id="cart-total"></div>
+        <div class="bottom-bar">
+          <button class="btn-big" data-ai-id="btn-add-more" data-action="go-menu">메뉴 더 고르기</button>
+          <button class="btn-big primary" data-ai-id="btn-go-pay" data-action="go-payment">결제하기</button>
+        </div>
+      </section>
+
+      <!-- 4. 결제 -->
+      <section id="screen-payment" class="screen" data-title="결제 방법 선택 화면">
+        <h2>어떻게 결제하시겠어요?</h2>
+        <div class="total" id="pay-total"></div>
+        <div class="choice-col" id="pay-methods"></div>
+        <div class="bottom-bar">
+          <button class="btn-big" data-ai-id="btn-back-cart" data-action="go-cart">이전으로</button>
+        </div>
+        <div class="paying" id="paying" hidden>
+          <div class="paying-box">
+            <div class="spinner"></div>
+            <p id="paying-text">카드를 아래 투입구에 꽂아 주세요</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. 완료 -->
+      <section id="screen-done" class="screen" data-title="주문 완료 화면">
+        <h1 class="hero">주문이 완료되었습니다</h1>
+        <p class="order-no-label">주문 번호</p>
+        <p class="order-no" id="order-no"></p>
+        <p class="hint">번호가 불리면 카운터에서 받아 가세요.<br />영수증은 아래에서 받아 주세요.</p>
+        <button class="btn-big primary" data-ai-id="btn-finish" data-action="go-home">처음 화면으로</button>
+      </section>
+    </main>
+
+    <!-- 선택사항(단품/세트, 음료, 수량) 창 -->
+    <div class="modal" id="option-modal" hidden>
+      <div class="modal-box" id="option-box" data-title="선택사항 고르기 창"></div>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <!-- 음성 안내 영역 -->
+    <footer class="assistant">
+      <button class="mic" id="mic-btn" aria-label="말로 물어보기">
+        <span class="mic-icon">🎤</span><span class="mic-label">말로 물어보기</span>
+      </button>
+      <div class="bubble">
+        <p class="user-said" id="user-said"></p>
+        <p class="ai-said" id="ai-said">궁금한 것이 있으면 버튼을 누르고 말씀해 주세요.</p>
+        <form class="text-ask" id="text-ask" hidden>
+          <input id="text-input" placeholder="(개발용) 질문을 글자로 입력" autocomplete="off" />
+          <button>보내기</button>
+        </form>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
