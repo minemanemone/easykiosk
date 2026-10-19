@@ -1,9 +1,11 @@
 // 키오스크 화면 흐름: 시작(매장/포장) → 메뉴 → 선택사항 → 장바구니 → 결제 → 완료
 // AI 보조 도구를 전혀 모르는 '평범한' 키오스크입니다. 보조 도구는 extension/ 에 따로 있습니다.
+// 화살표 같은 꾸밈 기호는 버튼 글자에 넣지 않고 CSS로 그립니다. (음성 안내가 기호까지 읽지 않도록)
 
 import { CATEGORIES, MENU, SET_DRINKS, SET_EXTRA_PRICE, PAYMENT_METHODS, findMenu, won } from "./menu.js";
 
 const $ = (sel) => document.querySelector(sel);
+const DONE_RETURN_MS = 20_000; // 주문 완료 화면에서 자동으로 처음 화면으로 돌아가는 시간
 
 const initialState = () => ({
   screen: "home",
@@ -17,34 +19,53 @@ const initialState = () => ({
 let state = initialState();
 
 // ── 화면 렌더링 ─────────────────────────────────────
+let lastScreen = null;
 function render() {
+  if (state.screen !== lastScreen) $("#toast").hidden = true; // 화면이 바뀌면 이전 알림은 지움
+  lastScreen = state.screen;
   document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === `screen-${state.screen}`));
   if (state.screen === "menu") renderMenu();
   if (state.screen === "cart") renderCart();
   if (state.screen === "payment") renderPayment();
   if (state.screen === "done") $("#order-no").textContent = state.orderNo;
+  renderSteps();
+  renderDock();
   renderModal();
 }
 
+const STEP_OF = { home: 1, menu: 2, cart: 3, payment: 4, done: 5 };
+function renderSteps() {
+  const current = STEP_OF[state.screen];
+  document.querySelectorAll("#steps li").forEach((li) => {
+    const n = Number(li.dataset.step);
+    li.classList.toggle("done", n < current);
+    li.classList.toggle("current", n === current);
+  });
+}
+
+const thumb = (m) => `<span class="thumb cat-${m.category}">${m.emoji}</span>`;
+const cartCount = () => state.cart.reduce((n, c) => n + c.qty, 0);
+
 function renderMenu() {
   $("#category-tabs").innerHTML = CATEGORIES.map(
-    (c) => `<button data-action="category" data-arg="${c.id}"
-      class="${c.id === state.category ? "selected" : ""}">${c.name}</button>`,
+    (c) => `<button class="tab ${c.id === state.category ? "selected" : ""}" data-action="category" data-arg="${c.id}">
+      <span class="tab-emoji">${c.emoji}</span>${c.name}</button>`,
   ).join("");
 
   $("#menu-grid").innerHTML = MENU.filter((m) => m.category === state.category)
     .map(
-      (m) => `<button class="menu-item" data-action="open-item" data-arg="${m.id}">
-        <span class="emoji">${m.emoji}</span>
+      (m) => `<button class="menu-card" data-action="open-item" data-arg="${m.id}">
+        ${m.badge ? `<span class="badge">${m.badge}</span>` : ""}
+        ${thumb(m)}
         <span class="name">${m.name}</span>
         <span class="desc">${m.desc}</span>
-        <span class="price">${won(m.price)}</span>
+        <span class="price-row">
+          <span class="price">${won(m.price)}</span>
+          ${m.hasSet ? `<span class="chip">세트 가능</span>` : ""}
+        </span>
       </button>`,
     )
     .join("");
-
-  const count = state.cart.reduce((n, c) => n + c.qty, 0);
-  $("#menu-cart-summary").textContent = count ? `담은 메뉴 ${count}개 · ${won(cartTotal())}` : "아직 담은 메뉴가 없어요";
 }
 
 function optionText(c) {
@@ -58,39 +79,78 @@ function optionText(c) {
 function renderCart() {
   const list = $("#cart-list");
   if (state.cart.length === 0) {
-    list.innerHTML = `<li class="cart-empty">장바구니가 비어 있어요.<br />'메뉴 더 고르기'를 눌러 메뉴를 담아 주세요.</li>`;
+    list.innerHTML = `<li class="cart-empty"><span class="empty-icon">🛒</span>장바구니가 비어 있어요.<br />아래 '메뉴 더 고르기'를 눌러 메뉴를 담아 주세요.</li>`;
   } else {
     list.innerHTML = state.cart
       .map((c, i) => {
         const m = findMenu(c.itemId);
         return `<li class="cart-row">
-          <div>
-            <div class="title">${m.name} × ${c.qty}</div>
-            <div class="opts">${optionText(c)}</div>
+          ${thumb(m)}
+          <div class="cart-info">
+            <div class="title">${m.name}</div>
+            ${optionText(c) ? `<div class="opts">${optionText(c)}</div>` : ""}
+            <div class="line-price">${won(c.unitPrice * c.qty)}</div>
           </div>
-          <div class="controls">
-            <button data-action="cart-qty" data-arg="${i}:-1">－</button>
-            <button data-action="cart-qty" data-arg="${i}:1">＋</button>
-            <button data-action="cart-remove" data-arg="${i}">삭제</button>
+          <div class="cart-actions">
+            <div class="stepper">
+              <button data-action="cart-qty" data-arg="${i}:-1">－</button>
+              <span class="qty-num">${c.qty}개</span>
+              <button data-action="cart-qty" data-arg="${i}:1">＋</button>
+            </div>
+            <button class="remove" data-action="cart-remove" data-arg="${i}">삭제</button>
           </div>
-          <div class="opts">${won(c.unitPrice * c.qty)}</div>
         </li>`;
       })
       .join("");
   }
-  $("#cart-total").textContent = `합계 ${won(cartTotal())}`;
+  $("#cart-total").textContent = won(cartTotal());
 }
 
+const PAYING = {
+  card: { icon: "💳", text: "카드를 아래 투입구에 꽂아 주세요" },
+  cash: { icon: "💵", text: "현금을 아래 투입구에 넣어 주세요" },
+  mobile: { icon: "📱", text: "휴대폰 바코드를 아래에 대 주세요" },
+};
+
 function renderPayment() {
-  $("#pay-total").textContent = `결제할 금액 ${won(cartTotal())}`;
+  $("#pay-total").textContent = won(cartTotal());
   $("#pay-methods").innerHTML = PAYMENT_METHODS.map(
-    (p) => `<button class="choice" data-action="pay" data-arg="${p.id}">
-      <span class="choice-emoji">${p.emoji}</span>${p.name}</button>`,
+    (p) => `<button class="pay-card" data-action="pay" data-arg="${p.id}">
+      <span class="pay-icon">${p.emoji}</span>
+      <span class="pay-text"><span class="pay-name">${p.name}</span><span class="pay-desc">${p.desc}</span></span>
+    </button>`,
   ).join("");
-  const paying = $("#paying");
-  paying.hidden = !state.paying;
-  const msg = { card: "카드를 아래 투입구에 꽂아 주세요", cash: "현금을 투입구에 넣어 주세요", mobile: "휴대폰 화면의 바코드를 아래에 대 주세요" };
-  if (state.paying) $("#paying-text").textContent = msg[state.paying];
+  $("#paying").hidden = !state.paying;
+  if (state.paying) {
+    $("#paying-icon").textContent = PAYING[state.paying].icon;
+    $("#paying-text").textContent = PAYING[state.paying].text;
+  }
+}
+
+/** 화면 아래 고정 영역: 화면마다 다른 버튼 */
+function renderDock() {
+  const dock = $("#dock");
+  let html = "";
+  if (state.screen === "menu") {
+    const count = cartCount();
+    html = `<div class="dock-cart">
+        <span class="cart-icon">🛒${count ? `<span class="cart-count">${count}</span>` : ""}</span>
+        <span class="dock-text">
+          <span class="dock-label">${count ? `담은 메뉴 ${count}개` : "아직 담은 메뉴가 없어요"}</span>
+          <span class="dock-total">${won(cartTotal())}</span>
+        </span>
+      </div>
+      <button class="btn btn-xl primary go" data-action="go-cart">장바구니 보기</button>`;
+  } else if (state.screen === "cart") {
+    html = `<button class="btn btn-xl ghost add-more" data-action="go-menu">메뉴 더 고르기</button>
+      <button class="btn btn-xl primary go" data-action="go-payment">결제하기</button>`;
+  } else if (state.screen === "payment" && !state.paying) {
+    html = `<button class="btn btn-xl ghost back" data-action="go-cart">이전으로</button>`;
+  } else if (state.screen === "done") {
+    html = `<button class="btn btn-xl primary" data-action="go-home">처음 화면으로</button>`;
+  }
+  dock.innerHTML = html;
+  dock.hidden = !html;
 }
 
 function renderModal() {
@@ -100,32 +160,65 @@ function renderModal() {
   const o = state.modal;
   const m = findMenu(o.itemId);
   const sel = (cond) => (cond ? "selected" : "");
+  let step = 0;
+  const section = (title, cards, cols = 2) =>
+    `<section class="opt"><h4><span class="opt-num">${++step}</span>${title}</h4><div class="opt-cards cols-${cols}">${cards}</div></section>`;
 
-  let html = `<h3>${m.emoji} ${m.name}</h3>`;
+  let html = `<div class="sheet-head">
+      ${thumb(m)}
+      <div class="sheet-title"><h3>${m.name}</h3><p>${m.desc}</p></div>
+      <button class="sheet-close" data-action="modal-cancel" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">`;
+
   if (m.hasSet) {
-    html += `<div class="opt-group"><span class="label">① 단품 또는 세트를 골라 주세요</span><div class="choices">
-      <button data-action="opt-set" data-arg="single" class="${sel(o.set === false)}">단품 ${won(m.price)}</button>
-      <button data-action="opt-set" data-arg="set" class="${sel(o.set === true)}">세트 ${won(m.price + SET_EXTRA_PRICE)}<br /><small>감자튀김 + 음료</small></button>
-    </div></div>`;
+    html += section(
+      "단품 또는 세트를 골라 주세요",
+      `<button class="opt-card ${sel(o.set === false)}" data-action="opt-set" data-arg="single">
+         <span class="opt-emoji">${m.emoji}</span><span class="opt-name">단품</span>
+         <span class="opt-sub">버거만</span><span class="opt-price">${won(m.price)}</span>
+       </button>
+       <button class="opt-card ${sel(o.set === true)}" data-action="opt-set" data-arg="set">
+         <span class="opt-emoji">${m.emoji}🍟🥤</span><span class="opt-name">세트</span>
+         <span class="opt-sub">감자튀김 + 음료</span><span class="opt-price">${won(m.price + SET_EXTRA_PRICE)}</span>
+       </button>`,
+    );
     if (o.set === true) {
-      html += `<div class="opt-group"><span class="label">② 세트 음료를 골라 주세요</span><div class="choices">
-        ${SET_DRINKS.map((d) => `<button data-action="opt-drink" data-arg="${d.id}" class="${sel(o.drink === d.id)}">${d.name}</button>`).join("")}
-      </div></div>`;
+      html += section(
+        "세트 음료를 골라 주세요",
+        SET_DRINKS.map(
+          (d) => `<button class="opt-card ${sel(o.drink === d.id)}" data-action="opt-drink" data-arg="${d.id}">
+            <span class="opt-emoji">${d.emoji}</span><span class="opt-name">${d.name}</span></button>`,
+        ).join(""),
+        3,
+      );
     }
   }
   if (m.hasTemp) {
-    html += `<div class="opt-group"><span class="label">따뜻하게 또는 차갑게</span><div class="choices">
-      ${["따뜻하게", "차갑게"].map((t, i) => `<button data-action="opt-temp" data-arg="${t}" class="${sel(o.temp === t)}">${t}</button>`).join("")}
-    </div></div>`;
+    html += section(
+      "따뜻하게 또는 차갑게",
+      [["따뜻하게", "☕"], ["차갑게", "🧊"]]
+        .map(([t, e]) => `<button class="opt-card ${sel(o.temp === t)}" data-action="opt-temp" data-arg="${t}">
+            <span class="opt-emoji">${e}</span><span class="opt-name">${t}</span></button>`)
+        .join(""),
+    );
   }
-  html += `<div class="opt-group"><span class="label">수량</span><div class="qty">
-      <button data-action="qty" data-arg="-1">－</button>
-      <span>${o.qty}개</span>
-      <button data-action="qty" data-arg="1">＋</button>
-    </div></div>
-    <div class="bottom-bar">
-      <button class="btn-big" data-action="modal-cancel">취소</button>
-      <button class="btn-big primary" data-action="modal-add">장바구니에 담기 · ${won(modalUnitPrice() * o.qty)}</button>
+  html += `<section class="opt"><h4><span class="opt-num">${++step}</span>수량</h4>
+      <div class="stepper stepper-lg">
+        <button data-action="qty" data-arg="-1">－</button>
+        <span class="qty-num">${o.qty}개</span>
+        <button data-action="qty" data-arg="1">＋</button>
+      </div>
+    </section>
+    </div>`;
+
+  const missing = missingOption();
+  html += `<div class="sheet-foot">
+      ${missing ? `<p class="sheet-need">${missing}</p>` : ""}
+      <div class="sheet-buttons">
+        <button class="btn btn-xl ghost" data-action="modal-cancel">취소</button>
+        <button class="btn btn-xl primary" data-action="modal-add">장바구니에 담기 · ${won(modalUnitPrice() * o.qty)}</button>
+      </div>
     </div>`;
   $("#option-box").innerHTML = html;
 }
@@ -164,7 +257,7 @@ const actions = {
     const { itemId, set, drink, temp, qty } = state.modal;
     state.cart.push({ itemId, set, drink, temp, qty, unitPrice: modalUnitPrice() });
     state.modal = null;
-    toast(`${findMenu(itemId).name}을(를) 장바구니에 담았어요`);
+    toast(`${findMenu(itemId).name}을(를) 장바구니에 담았어요`, "ok");
   },
   "go-cart": () => (state.screen = "cart"),
   "go-menu": () => (state.screen = "menu"),
@@ -182,8 +275,15 @@ const actions = {
     // 실제 결제 대신 3초 뒤 완료 처리 (시연용)
     setTimeout(() => {
       if (state.paying !== arg) return; // 그 사이 '처음으로'를 누른 경우
-      Object.assign(state, { paying: null, screen: "done", orderNo: String(Math.floor(100 + Math.random() * 900)) });
+      const orderNo = String(Math.floor(100 + Math.random() * 900));
+      Object.assign(state, { paying: null, screen: "done", orderNo });
       render();
+      setTimeout(() => {
+        if (state.screen === "done" && state.orderNo === orderNo) {
+          state = initialState();
+          render();
+        }
+      }, DONE_RETURN_MS);
     }, 3000);
   },
 };
@@ -196,9 +296,10 @@ document.addEventListener("click", (e) => {
 });
 
 let toastTimer;
-function toast(msg) {
+function toast(msg, kind = "") {
   const t = $("#toast");
   t.textContent = msg;
+  t.className = `toast ${kind}`;
   t.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (t.hidden = true), 2500);
