@@ -11,7 +11,7 @@ const REASONING_EFFORT = process.env.OPENAI_REASONING_EFFORT ?? "low";
 // OPENAI_API_KEY 환경 변수를 자동으로 읽습니다. 키가 없으면 생성 시 오류가 나므로
 // mock 모드에서도 서버가 뜰 수 있게 첫 요청 때 만듭니다.
 let client;
-const getClient = () => (client ??= new OpenAI());
+export const getClient = () => (client ??= new OpenAI());
 
 const SORRY = { speech: "죄송해요, 잠시 후 다시 말씀해 주세요.", highlight: [], offer_click: null };
 

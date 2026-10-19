@@ -20,12 +20,22 @@
 
   const history = []; // 최근 대화 { user, assistant }
   let busy = false;
+  let listenAfter = false; // 말하는 도중 고양이를 누르면, 말을 끊고 바로 질문을 받음
+
+  /** 말풍선에 쓰고 + 고양이 입을 움직이며 소리 내어 읽기 */
+  async function speakOut(text) {
+    overlay.say(text);
+    overlay.setSpeaking(true);
+    await voice.speak(text);
+    overlay.setSpeaking(false);
+  }
 
   // ── 질문 → AI → 안내 ─────────────────────────────
   async function ask(question, trigger = "voice") {
     if (busy) return;
     busy = true;
     overlay.setStatus("thinking");
+    if (trigger !== "voice") overlay.cheer(); // 막힘 감지로 먼저 말 걸 때
     overlay.say("잠시만요…", { user: trigger === "voice" ? question : "" });
 
     const { state, elements } = EK.readScreen();
@@ -40,16 +50,22 @@
     history.push({ user: trigger === "voice" ? question : `(${trigger})`, assistant: reply.speech });
     if (history.length > 4) history.shift();
 
-    overlay.highlight((reply.highlight ?? []).map((id) => elements.get(id)).filter(Boolean));
-    overlay.say(reply.speech);
-    await voice.speak(reply.speech);
+    const targets = (reply.highlight ?? []).map((id) => elements.get(id)).filter(Boolean);
+    overlay.highlight(targets);
+    overlay.placeFor(targets);
+    overlay.setStatus(voice.supported ? "wake" : "nomic");
+    await speakOut(reply.speech);
 
     const target = reply.offer_click && elements.get(reply.offer_click);
-    if (target) await offerClick(target);
+    if (target && !listenAfter) await offerClick(target);
 
     busy = false;
     overlay.setStatus(voice.supported ? "wake" : "nomic");
     overlay.collapseLater();
+    if (listenAfter) {
+      listenAfter = false;
+      voice.expectQuestion();
+    }
   }
 
   // ── 대신 누르기: 손님이 "네"라고 해야만 누릅니다 ───────────
@@ -63,8 +79,7 @@
     voice.finishConfirm(false); // 버튼으로 답한 경우 음성 대기도 정리
 
     if (!yes) {
-      overlay.say("알겠어요. 파란 테두리 버튼을 직접 눌러 주세요.");
-      await voice.speak("알겠어요. 파란 테두리 버튼을 직접 눌러 주세요.");
+      await speakOut("알겠어요. 파란 테두리 버튼을 직접 눌러 주세요.");
       return;
     }
     if (!el.isConnected || !el.checkVisibility()) {
@@ -73,8 +88,7 @@
     }
     overlay.clearHighlights();
     el.click(); // click()은 pointerdown 을 만들지 않으므로 막힘 감지에 잡히지 않습니다.
-    overlay.say("눌러 드렸어요. 바뀐 화면을 확인해 주세요.");
-    await voice.speak("눌러 드렸어요. 바뀐 화면을 확인해 주세요.");
+    await speakOut("눌러 드렸어요. 바뀐 화면을 확인해 주세요.");
   }
 
   // ── 막힘 감지 ─────────────────────────────────────
@@ -118,7 +132,7 @@
   );
 
   setInterval(() => {
-    if (!idleArmed || busy || speechSynthesis.speaking) return;
+    if (!idleArmed || busy || voice.isSpeaking()) return;
     if (Date.now() - lastInteraction > IDLE_MS) {
       idleArmed = false; // 다음 터치가 있을 때까지 한 번만
       stuck("idle");
@@ -127,23 +141,30 @@
 
   // ── 시작 ─────────────────────────────────────────
   overlay.init({
-    onMicClick: () => {
-      if (busy) return;
+    // 고양이를 누르면: 말하는 중이면 말을 끊고, 바로 질문 듣기
+    onCatClick: () => {
       if (!voice.supported) {
         overlay.say("이 브라우저는 음성 인식이 안 돼요. Chrome으로 열어 주세요.");
         return;
       }
-      voice.expectQuestion();
+      if (voice.isSpeaking()) {
+        voice.stop();
+        if (busy) listenAfter = true; // ask() 가 끝나면 듣기 시작
+        else voice.expectQuestion();
+        return;
+      }
+      if (!busy) voice.expectQuestion();
     },
   });
 
   voice.start({
     onWake: async () => {
       if (busy) return;
-      overlay.say("네, 말씀하세요.", { user: "" });
-      await voice.speak("네, 말씀하세요.");
+      overlay.say("", { user: "" });
+      await speakOut("네, 말씀하세요.");
       voice.expectQuestion();
     },
+    onLevel: (level) => overlay.setMouth(level),
     onQuestion: (text) => ask(text),
     onInterim: (text, mode) => {
       if (mode === "question") overlay.showUserSpeech(text);

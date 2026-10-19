@@ -3,6 +3,7 @@ import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { askLLM, OpenAI, MODEL } from "./llm.js";
+import { synthesizeStream, cached, warmUp, TTS_MODEL } from "./tts.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -61,9 +62,42 @@ app.post("/api/assist", async (req, res) => {
   }
 });
 
+// 안내 문장 → AI 음성(mp3). 확장 프로그램의 <audio> 가 이 주소를 바로 틀어서, 만들어지는 대로 재생됩니다.
+// mock 모드에서는 204 를 돌려줘서 브라우저 기본 목소리를 쓰게 합니다.
+app.get("/api/tts", async (req, res) => {
+  res.set("Access-Control-Allow-Origin", "*"); // 다른 주소의 키오스크에서도 입 모양(소리 크기)을 잴 수 있게
+  const text = String(req.query.text ?? "").trim();
+  if (!text || text.length > 500) return res.status(400).end();
+  if (MOCK) return res.status(204).end();
+
+  const saved = cached(text);
+  if (saved) return res.type("audio/mpeg").send(saved);
+
+  const started = Date.now();
+  try {
+    let first = true;
+    for await (const chunk of synthesizeStream(text)) {
+      if (first) {
+        res.type("audio/mpeg");
+        console.log(`[tts] 첫 소리까지 ${Date.now() - started}ms | ${text}`);
+        first = false;
+      }
+      res.write(chunk);
+    }
+    res.end();
+  } catch (err) {
+    console.error("[tts] 음성 생성 실패 — 브라우저 기본 목소리로 대신 읽습니다:", err.message);
+    if (res.headersSent) res.end();
+    else res.status(502).end();
+  }
+});
+
 app.listen(PORT, () => {
-  console.log(`이지키오스크 개발 서버: http://localhost:${PORT}  (${MOCK ? "MOCK 모드" : `모델 ${MODEL}`})`);
+  console.log(`이지키오스크 개발 서버: http://localhost:${PORT}  (${MOCK ? "MOCK 모드" : `모델 ${MODEL}, 음성 ${TTS_MODEL}`})`);
   console.log(`  · 버거 키오스크: http://localhost:${PORT}/burger/`);
+  if (!MOCK && process.env.OPENAI_API_KEY) {
+    warmUp().catch((err) => console.warn("[tts] 자주 쓰는 말 미리 만들기 실패:", err.message));
+  }
   if (!MOCK && !process.env.OPENAI_API_KEY) {
     console.warn("⚠️  OPENAI_API_KEY 가 없습니다. .env 파일에 키를 넣거나, 키 없이 개발하려면 npm run mock 을 쓰세요.");
   }

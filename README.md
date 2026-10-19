@@ -53,7 +53,7 @@
 extension/   ★ 보조 도구 (크롬 확장 프로그램)
   content/screen-reader.js   화면 읽기 (처음 보는 화면에서 버튼·글자·팝업 찾기)
   content/voice.js           "도와줘" 호출어, 질문 받기, 네/아니요, 음성 안내
-  content/overlay.js         말풍선, 🎤 버튼, 하이라이트, 확인 버튼
+  content/overlay.js         고양이 도우미 "이지", 말풍선, 하이라이트, 확인 버튼
   content/assistant.js       전체 흐름, 막힘 감지, 대신 누르기
   background.js              AI 요청을 서버로 중계
 server/      AI 중계 서버 (OpenAI 키 보관) + 키오스크 페이지 제공

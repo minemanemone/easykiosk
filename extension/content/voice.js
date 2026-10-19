@@ -1,5 +1,6 @@
 // 음성 — "도와줘" 호출어 감지(항상 듣기) + 질문 받기 + 네/아니요 확인 + 음성 안내(TTS)
-// 브라우저 내장 Web Speech API 사용 (Chrome / Edge). 음성 인식은 인터넷 연결이 필요합니다.
+// 음성 인식: 브라우저 내장 Web Speech API (Chrome / Edge, 인터넷 필요)
+// 음성 안내: 서버의 AI 음성(/api/tts) → 안 되면 브라우저 기본 목소리
 //
 // 듣기 모드
 //   wake     : 호출어("도와줘")만 기다림. "도와줘, 세트는 어떻게 해?"처럼 한 번에 말하면 바로 질문으로 처리
@@ -9,7 +10,8 @@
   const EK = (globalThis.EK ??= {});
   const Recognition = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
 
-  const WAKE_RE = /도와\s*(줘|주세요|주세여|줄래|줄래요|달라)|도우미/;
+  // "이지야"는 고양이 도우미 이름 부르기
+  const WAKE_RE = /도와\s*(줘|주세요|주세여|줄래|줄래요|달라)|도우미|이지\s*야/;
   const YES_RE = /^(네|내|예|응|어|그래|좋아)|눌러|부탁/;
   const NO_RE = /아니|괜찮|됐어|싫어|하지\s*마|안\s*해/;
 
@@ -95,9 +97,98 @@
   }
 
   // ── TTS ──────────────────────────────────────────
+  // 1순위: 서버의 AI 음성(부드러운 목소리) → 실패하면 2순위: 브라우저 기본 목소리
+  let currentAudio = null;
+  let audioCtx = null;
+  const level = (v) => handlers.onLevel?.(v); // 말소리 크기(0~1) → 고양이 입 모양
+
+  /** 오디오 소리 크기를 재서 level 로 알려 줌. 측정이 안 되면 흉내만 냄. 멈추는 함수를 돌려줌 */
+  async function meter(audio) {
+    try {
+      audioCtx ??= new AudioContext();
+      // 화면을 한 번도 안 눌렀으면 resume() 이 끝나지 않을 수 있어 0.3초만 기다림
+      if (audioCtx.state !== "running") await Promise.race([audioCtx.resume(), new Promise((r) => setTimeout(r, 300))]);
+      // 멈춘 AudioContext 에 연결하면 소리가 안 나므로, 실행 중일 때만 연결
+      if (audioCtx.state === "running") {
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 512;
+        audioCtx.createMediaElementSource(audio).connect(analyser);
+        analyser.connect(audioCtx.destination);
+        const data = new Uint8Array(analyser.fftSize);
+        let raf;
+        const tick = () => {
+          analyser.getByteTimeDomainData(data);
+          let sum = 0;
+          for (const v of data) sum += ((v - 128) / 128) ** 2;
+          level(Math.min(1, Math.sqrt(sum / data.length) * 9));
+          raf = requestAnimationFrame(tick);
+        };
+        tick();
+        return () => (cancelAnimationFrame(raf), level(0));
+      }
+    } catch {}
+    return fakeMouth();
+  }
+  function fakeMouth() {
+    const t = setInterval(() => level(0.25 + Math.random() * 0.6), 110);
+    return () => (clearInterval(t), level(0));
+  }
+
+  let serverUrl = null;
+  async function playAiVoice(text) {
+    try {
+      serverUrl ??= await chrome.runtime.sendMessage({ type: "server-url" });
+    } catch {
+      return false;
+    }
+    if (!serverUrl) return false;
+    const audio = (currentAudio = new Audio());
+    audio.crossOrigin = "anonymous"; // 소리 크기를 재려면 필요 (서버가 CORS 허용)
+    audio.src = `${serverUrl}/api/tts?text=${encodeURIComponent(text)}`;
+    const stopMeter = await meter(audio);
+    try {
+      await audio.play(); // 서버가 소리를 만들어 보내기 시작하면 바로 재생
+      await new Promise((r) => (audio.onended = audio.onerror = audio.onpause = r));
+      return true;
+    } catch {
+      return false; // mock 모드(204), 서버 오류, 자동 재생 차단 등 → 브라우저 목소리로
+    } finally {
+      stopMeter();
+      currentAudio = null;
+    }
+  }
+
+  // 브라우저 목소리 중에서는 자연스러운 목소리(Edge 의 "Natural" 등)를 먼저 고릅니다.
   let koreanVoice = null;
-  const pickVoice = () => (koreanVoice ??= speechSynthesis.getVoices().find((v) => v.lang.startsWith("ko")) ?? null);
-  speechSynthesis.addEventListener?.("voiceschanged", pickVoice);
+  function pickVoice() {
+    if (koreanVoice) return koreanVoice;
+    const ko = speechSynthesis.getVoices().filter((v) => v.lang.startsWith("ko"));
+    koreanVoice = ko.find((v) => /natural|neural|online/i.test(v.name)) ?? ko.find((v) => /google/i.test(v.name)) ?? ko[0] ?? null;
+    return koreanVoice;
+  }
+  speechSynthesis.addEventListener?.("voiceschanged", () => ((koreanVoice = null), pickVoice()));
+
+  function playBrowserVoice(text) {
+    return new Promise((resolve) => {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ko-KR";
+      u.voice = pickVoice();
+      u.rate = 0.9; // 어르신을 위해 조금 천천히
+      const stopMouth = fakeMouth();
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        stopMouth();
+        resolve();
+      };
+      u.onend = u.onerror = finish;
+      // 브라우저가 onend 를 안 보내는 경우 대비 (페이지를 한 번도 터치하지 않으면 TTS가 막힐 수 있음)
+      setTimeout(finish, 2500 + text.length * 250);
+      speechSynthesis.speak(u);
+    });
+  }
 
   EK.voice = {
     supported: Boolean(Recognition),
@@ -129,29 +220,26 @@
     finishConfirm,
 
     /** 문장을 소리 내어 읽기. 읽는 동안에는 음성 인식을 잠시 멈춥니다. */
-    speak(text) {
-      return new Promise((resolve) => {
-        if (!text) return resolve();
-        speaking = true;
-        rec?.abort();
-        speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = "ko-KR";
-        u.voice = pickVoice();
-        u.rate = 0.9; // 어르신을 위해 조금 천천히
-        let done = false;
-        const finish = () => {
-          if (done) return;
-          done = true;
-          speaking = false;
-          spin();
-          resolve();
-        };
-        u.onend = u.onerror = finish;
-        // 브라우저가 onend 를 안 보내는 경우 대비 (페이지를 한 번도 터치하지 않으면 TTS가 막힐 수 있음)
-        setTimeout(finish, 2500 + text.length * 250);
-        speechSynthesis.speak(u);
-      });
+    async speak(text) {
+      if (!text) return;
+      speaking = true;
+      rec?.abort();
+      EK.voice.stop();
+      try {
+        if (!(await playAiVoice(text))) await playBrowserVoice(text);
+      } finally {
+        speaking = false;
+        // 스피커 소리의 끝자락을 다시 알아듣지 않도록 잠깐 쉬었다가 듣기 재개
+        setTimeout(spin, 400);
+      }
     },
+
+    /** 말하는 중이면 바로 멈춤 (고양이를 눌러 말을 끊을 때) */
+    stop() {
+      currentAudio?.pause();
+      speechSynthesis.cancel();
+    },
+
+    isSpeaking: () => speaking,
   };
 })();
