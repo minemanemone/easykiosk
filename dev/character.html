@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>이지 캐릭터 미리보기</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root { --bg: #fff8ef; --ink: #1e1a16; --muted: #6b645a; --line: #eadfd0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Pretendard", "Malgun Gothic", sans-serif; padding: 24px 16px 48px; }
+    main { max-width: 1040px; margin: 0 auto; }
+    h1 { margin: 0 0 4px; font-size: 26px; }
+    p.lead { margin: 0 0 24px; color: var(--muted); }
+    h2 { font-size: 17px; margin: 28px 0 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+    .card { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 20px 12px 14px;
+      display: flex; flex-direction: column; align-items: center; gap: 30px; }
+    .card b { font-size: 15px; }
+    .card span.desc { color: var(--muted); font-size: 12px; margin-top: -26px; text-align: center; }
+    .big { display: flex; gap: 32px; align-items: center; flex-wrap: wrap; background: #fff; border: 2px solid var(--line);
+      border-radius: 18px; padding: 24px; }
+    .big .cat { width: 224px; height: 240px; margin: 0 24px 24px; }
+    .big .tag { font-size: 20px; bottom: -34px; }
+    .controls { display: grid; gap: 10px; font-size: 14px; min-width: 240px; flex: 1; }
+    .controls label { display: flex; gap: 8px; align-items: center; }
+    .controls select, .controls input { font: inherit; }
+    code { background: #f1ebe2; padding: 1px 6px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>🐱 이지 캐릭터 미리보기</h1>
+    <p class="lead">그림·움직임은 <code>extension/content/cat.js</code> 한 파일에 있어요. 고치고 이 페이지를 새로고침하면 바로 보입니다.</p>
+
+    <h2>직접 움직여 보기 (마우스를 움직이면 눈이 따라와요)</h2>
+    <div class="big">
+      <div id="live"></div>
+      <div class="controls">
+        <label>상태 <select id="state">
+          <option value="idle">idle — 대기</option>
+          <option value="listening">listening — 듣는 중</option>
+          <option value="thinking">thinking — 생각 중</option>
+          <option value="speaking">speaking — 말하는 중</option>
+        </select></label>
+        <label>기분 <select id="mood">
+          <option value="">(없음)</option>
+          <option value="happy">happy — 기쁨</option>
+          <option value="worried">worried — 걱정</option>
+          <option value="surprised">surprised — 놀람</option>
+          <option value="wave">wave — 앞발 흔들기</option>
+        </select></label>
+        <label>입 크기 <input id="mouth" type="range" min="0" max="1" step="0.05" value="0.6" /></label>
+        <label><input id="talk" type="checkbox" /> 말하는 것처럼 입 자동으로 움직이기</label>
+        <label><input id="cheer" type="checkbox" /> 깡충 (cheer)</label>
+      </div>
+    </div>
+
+    <h2>상태</h2>
+    <div class="grid" id="states"></div>
+    <h2>기분</h2>
+    <div class="grid" id="moods"></div>
+  </main>
+
+  <script src="/ext/content/cat.js"></script>
+  <script>
+    const { svg, css } = EK.cat;
+    document.head.insertAdjacentHTML("beforeend", `<style>${css}</style>`);
+    const makeCat = (cls) => `<button class="cat ${cls}" style="--mouth:.6">${svg}<span class="tag">이지</span></button>`;
+
+    const card = (cls, title, desc) => `<div class="card">${makeCat(cls)}<b>${title}</b><span class="desc">${desc}</span></div>`;
+    document.querySelector("#states").innerHTML = [
+      ["idle", "대기", "숨쉬기 · 꼬리 살랑 · 눈 깜빡"],
+      ["listening", "듣는 중", "고개 갸웃 + 소리 표시"],
+      ["thinking", "생각 중", "위를 보며 생각 방울"],
+      ["speaking", "말하는 중", "목소리 크기대로 입"],
+    ].map(([c, t, d]) => card(c, t, d)).join("");
+    document.querySelector("#moods").innerHTML = [
+      ["idle mood-happy", "기쁨", "대신 눌러 준 뒤"],
+      ["idle mood-worried", "걱정", "연결 오류 등"],
+      ["idle mood-surprised", "놀람", "\"도와줘\" 들었을 때"],
+      ["idle mood-wave", "앞발 흔들기", "막혔을 때 먼저 말 걸기 (3번 흔듦)"],
+    ].map(([c, t, d]) => card(c, t, d)).join("");
+    // 앞발 흔들기는 3번만 하므로 반복해서 보여 줌
+    setInterval(() => document.querySelectorAll("#moods .mood-wave").forEach((el) => {
+      el.classList.remove("mood-wave"); void el.offsetWidth; el.classList.add("mood-wave");
+    }), 3000);
+
+    // 큰 고양이
+    const live = document.querySelector("#live");
+    live.innerHTML = makeCat("idle");
+    const cat = live.querySelector(".cat");
+    const $ = (s) => document.querySelector(s);
+    function apply() {
+      cat.className = `cat ${$("#state").value}${$("#mood").value ? ` mood-${$("#mood").value}` : ""}${$("#cheer").checked ? " cheer" : ""}`;
+      cat.style.setProperty("--mouth", $("#mouth").value);
+    }
+    ["#state", "#mood", "#mouth", "#cheer"].forEach((s) => $(s).addEventListener("input", apply));
+    setInterval(() => {
+      if ($("#talk").checked) { $("#state").value = "speaking"; $("#mouth").value = (0.2 + Math.random() * 0.8).toFixed(2); apply(); }
+    }, 110);
+    document.addEventListener("mousemove", (e) => {
+      const r = cat.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * 0.4);
+      const len = Math.hypot(dx, dy) || 1;
+      cat.style.setProperty("--gx", ((dx / len) * 3).toFixed(2));
+      cat.style.setProperty("--gy", ((dy / len) * 3).toFixed(2));
+    });
+    apply();
+  </script>
+</body>
+</html>

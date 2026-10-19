@@ -38,8 +38,9 @@ easykiosk/
 │  └─ content/                키오스크 페이지 안에서 실행 (아래 순서대로 로드)
 │     ├─ screen-reader.js     ① 화면 읽기 — 버튼·글자·팝업 찾기
 │     ├─ voice.js             ② 음성 — 호출어, 질문 받기, 네/아니요, AI 음성 재생 + 입 모양용 소리 크기
-│     ├─ overlay.js           ③ 오버레이 — 고양이 이지, 말풍선, 하이라이트 상자, 확인 버튼
-│     └─ assistant.js         ④ 본체 — 위를 엮는 흐름, 막힘 감지, 대신 누르기
+│     ├─ cat.js               ③ 고양이 이지 그림(SVG)과 움직임(CSS) — 미리보기: /dev/character.html
+│     ├─ overlay.js           ④ 오버레이 — 고양이 배치, 말풍선, 하이라이트 상자, 확인 버튼
+│     └─ assistant.js         ⑤ 본체 — 위를 엮는 흐름, 막힘 감지, 대신 누르기
 ├─ server/                    AI 중계 서버 (OpenAI 키는 여기에만 있음)
 │  ├─ index.js                키오스크 페이지 제공 + POST /api/assist
 │  ├─ llm.js                  OpenAI 호출

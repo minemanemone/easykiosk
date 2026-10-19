@@ -5,7 +5,7 @@
 const SERVER_URL = "http://localhost:3000"; // TODO: 옵션 화면에서 바꿀 수 있게
 
 // manifest.json 의 content_scripts.js 와 같은 순서여야 합니다.
-const CONTENT_FILES = ["content/screen-reader.js", "content/voice.js", "content/overlay.js", "content/assistant.js"];
+const CONTENT_FILES = ["content/screen-reader.js", "content/voice.js", "content/cat.js", "content/overlay.js", "content/assistant.js"];
 
 const post = (path, body) =>
   fetch(`${SERVER_URL}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });

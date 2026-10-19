@@ -44,6 +44,7 @@
   EK.readScreen().state       // 화면 읽기 결과 확인
   EK.ask("세트는 어떻게 시켜요?")  // 음성 대신 글자로 질문
   ```
+- **캐릭터 미리보기:** http://localhost:3000/dev/character.html 에서 이지의 모든 표정을 한눈에 볼 수 있어요. 그림은 `extension/content/cat.js`만 고치면 됩니다.
 - localhost가 아닌 다른 웹 키오스크에서는 툴바의 확장 프로그램 아이콘을 누르면 도우미가 켜집니다.
 - 서버 콘솔에 질문마다 `응답 시간 | 화면 | 질문 → 답변 [하이라이트]`가 찍힙니다. 테스트 기록에 활용하세요.
 
@@ -53,7 +54,8 @@
 extension/   ★ 보조 도구 (크롬 확장 프로그램)
   content/screen-reader.js   화면 읽기 (처음 보는 화면에서 버튼·글자·팝업 찾기)
   content/voice.js           "도와줘" 호출어, 질문 받기, 네/아니요, 음성 안내
-  content/overlay.js         고양이 도우미 "이지", 말풍선, 하이라이트, 확인 버튼
+  content/cat.js             고양이 도우미 "이지" 그림·표정·움직임
+  content/overlay.js         고양이 배치, 말풍선, 하이라이트, 확인 버튼
   content/assistant.js       전체 흐름, 막힘 감지, 대신 누르기
   background.js              AI 요청을 서버로 중계
 server/      AI 중계 서버 (OpenAI 키 보관) + 키오스크 페이지 제공

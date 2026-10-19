@@ -35,7 +35,11 @@
     if (busy) return;
     busy = true;
     overlay.setStatus("thinking");
-    if (trigger !== "voice") overlay.cheer(); // 막힘 감지로 먼저 말 걸 때
+    if (trigger !== "voice") {
+      // 막힘 감지로 먼저 말 걸 때: 깡충 + 앞발 흔들기
+      overlay.cheer();
+      overlay.setMood("wave", 2200);
+    }
     overlay.say("잠시만요…", { user: trigger === "voice" ? question : "" });
 
     const { state, elements } = EK.readScreen();
@@ -45,7 +49,10 @@
     } catch (err) {
       console.warn("[이지키오스크] 서버 요청 실패", err);
     }
-    if (!reply?.speech) reply = { speech: "연결이 원활하지 않아요. 잠시 후 다시 말씀해 주세요.", highlight: [], offer_click: null };
+    if (!reply?.speech) {
+      reply = { speech: "연결이 원활하지 않아요. 잠시 후 다시 말씀해 주세요.", highlight: [], offer_click: null };
+      overlay.setMood("worried", 4000);
+    }
 
     history.push({ user: trigger === "voice" ? question : `(${trigger})`, assistant: reply.speech });
     if (history.length > 4) history.shift();
@@ -88,6 +95,7 @@
     }
     overlay.clearHighlights();
     el.click(); // click()은 pointerdown 을 만들지 않으므로 막힘 감지에 잡히지 않습니다.
+    overlay.setMood("happy", 3000);
     await speakOut("눌러 드렸어요. 바뀐 화면을 확인해 주세요.");
   }
 
@@ -161,6 +169,7 @@
     onWake: async () => {
       if (busy) return;
       overlay.say("", { user: "" });
+      overlay.setMood("surprised", 800); // 불렀더니 깜짝
       await speakOut("네, 말씀하세요.");
       voice.expectQuestion();
     },

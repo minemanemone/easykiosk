@@ -14,6 +14,9 @@ const app = express();
 app.use(express.json({ limit: "200kb" }));
 // http://localhost:3000/burger/ 처럼 kiosks/ 폴더의 키오스크들을 제공
 app.use(express.static(path.join(here, "..", "kiosks")));
+// 개발용: 캐릭터 미리보기(/dev/character.html)가 확장 프로그램의 그림 파일(/ext/...)을 불러옴
+app.use("/dev", express.static(path.join(here, "..", "dev")));
+app.use("/ext", express.static(path.join(here, "..", "extension")));
 
 // API 없이도 흐름을 확인할 수 있도록, 화면의 첫 번째 버튼을 안내하는 가짜 응답
 function mockAnswer({ screenState, trigger }) {
@@ -95,6 +98,7 @@ app.get("/api/tts", async (req, res) => {
 app.listen(PORT, () => {
   console.log(`이지키오스크 개발 서버: http://localhost:${PORT}  (${MOCK ? "MOCK 모드" : `모델 ${MODEL}, 음성 ${TTS_MODEL}`})`);
   console.log(`  · 버거 키오스크: http://localhost:${PORT}/burger/`);
+  console.log(`  · 캐릭터 미리보기: http://localhost:${PORT}/dev/character.html`);
   if (!MOCK && process.env.OPENAI_API_KEY) {
     warmUp().catch((err) => console.warn("[tts] 자주 쓰는 말 미리 만들기 실패:", err.message));
   }

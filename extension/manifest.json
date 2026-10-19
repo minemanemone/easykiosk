@@ -10,10 +10,11 @@
   "content_scripts": [
     {
       "matches": ["http://localhost/*", "http://127.0.0.1/*"],
-      "exclude_matches": ["http://localhost/", "http://127.0.0.1/"],
+      "exclude_matches": ["http://localhost/", "http://127.0.0.1/", "http://localhost/dev/*", "http://127.0.0.1/dev/*"],
       "js": [
         "content/screen-reader.js",
         "content/voice.js",
+        "content/cat.js",
         "content/overlay.js",
         "content/assistant.js"
       ],
