@@ -18,6 +18,12 @@
   // 대신 누르기를 절대 하지 않을 버튼 (AI가 제안하더라도 한 번 더 막음)
   const RISKY_LABEL_RE = /결제|삭제|비우기|확정|주문\s*하기|주문\s*완료|전체\s*취소/;
 
+  // 질문 후 이 시간 안에 답이 안 오면 "잠시만요"를 먼저 말함
+  // (서버 tts.js 의 COMMON_PHRASES 에도 같은 문장이 있어야 미리 만들어져서 바로 나옵니다)
+  const ACK_AFTER_MS = 450;
+  const ACK_PHRASES = ["네, 잠시만요.", "잠깐만요, 찾아볼게요."];
+  let ackIndex = 0;
+
   const history = []; // 최근 대화 { user, assistant }
   let busy = false;
   let listenAfter = false; // 말하는 도중 고양이를 누르면, 말을 끊고 바로 질문을 받음
@@ -43,12 +49,19 @@
     overlay.say("잠시만요…", { user: trigger === "voice" ? question : "" });
 
     const { state, elements } = EK.readScreen();
-    let reply;
-    try {
-      reply = await chrome.runtime.sendMessage({ type: "assist", body: { question, trigger, screenState: state, history } });
-    } catch (err) {
-      console.warn("[이지키오스크] 서버 요청 실패", err);
+    const request = chrome.runtime
+      .sendMessage({ type: "assist", body: { question, trigger, screenState: state, history } })
+      .catch((err) => console.warn("[이지키오스크] 서버 요청 실패", err));
+
+    // 체감 속도: 질문했는데 답이 금방 안 오면, 조용히 기다리게 하지 않고 "잠시만요"부터 말함
+    let ack = Promise.resolve();
+    if (trigger === "voice") {
+      const quick = await Promise.race([request.then(() => true), new Promise((r) => setTimeout(() => r(false), ACK_AFTER_MS))]);
+      if (!quick) ack = speakOut(ACK_PHRASES[ackIndex++ % ACK_PHRASES.length]);
     }
+    let reply = await request;
+    if (reply?.speech) voice.prefetch(reply.speech); // "잠시만요" 하는 동안 진짜 답의 소리를 미리 받아 둠
+    await ack;
     if (!reply?.speech) {
       reply = { speech: "연결이 원활하지 않아요. 잠시 후 다시 말씀해 주세요.", highlight: [], offer_click: null };
       overlay.setMood("worried", 4000);
@@ -61,7 +74,9 @@
     overlay.highlight(targets);
     overlay.placeFor(targets);
     overlay.setStatus(voice.supported ? "wake" : "nomic");
-    await speakOut(reply.speech);
+    // "잠시만요" 도중에 고양이를 눌러 말을 끊었다면, 답은 글자로만 보여 주고 바로 새 질문을 들음
+    if (listenAfter) overlay.say(reply.speech);
+    else await speakOut(reply.speech);
 
     const target = reply.offer_click && elements.get(reply.offer_click);
     if (target && !listenAfter) await offerClick(target);

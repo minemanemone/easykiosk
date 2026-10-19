@@ -129,22 +129,70 @@
     } catch {}
     return fakeMouth();
   }
+  /** 짧은 효과음 (파일 없이 직접 만든 부드러운 소리). "listen" = 듣기 시작 띵-딩 */
+  function chime(kind = "listen") {
+    if (!audioCtx || audioCtx.state !== "running") return; // 화면을 한 번 누르기 전에는 소리를 낼 수 없음
+    const notes = { listen: [660, 880] }[kind] ?? [660];
+    const t0 = audioCtx.currentTime;
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      const t = t0 + i * 0.11;
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.12, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.3);
+    });
+  }
+  // 첫 터치 때 소리 장치를 깨워 둠 (그래야 효과음·입 모양 측정이 바로 됨)
+  addEventListener(
+    "pointerdown",
+    () => {
+      try {
+        audioCtx ??= new AudioContext();
+        audioCtx.resume();
+      } catch {}
+    },
+    { capture: true, once: true },
+  );
+
   function fakeMouth() {
     const t = setInterval(() => level(0.25 + Math.random() * 0.6), 110);
     return () => (clearInterval(t), level(0));
   }
 
   let serverUrl = null;
-  async function playAiVoice(text) {
+  async function getServerUrl() {
     try {
       serverUrl ??= await chrome.runtime.sendMessage({ type: "server-url" });
-    } catch {
-      return false;
-    }
-    if (!serverUrl) return false;
-    const audio = (currentAudio = new Audio());
+    } catch {}
+    return serverUrl;
+  }
+
+  function makeAudio(text) {
+    const audio = new Audio();
     audio.crossOrigin = "anonymous"; // 소리 크기를 재려면 필요 (서버가 CORS 허용)
+    audio.preload = "auto";
     audio.src = `${serverUrl}/api/tts?text=${encodeURIComponent(text)}`;
+    return audio;
+  }
+
+  // 다른 말을 하는 동안 다음에 할 말의 소리를 미리 받아 둠 → 끝나자마자 바로 이어서 재생
+  const prefetched = new Map();
+  async function prefetch(text) {
+    if (!text || prefetched.has(text) || !(await getServerUrl())) return;
+    prefetched.set(text, makeAudio(text));
+    if (prefetched.size > 5) prefetched.delete(prefetched.keys().next().value);
+  }
+
+  async function playAiVoice(text) {
+    if (!(await getServerUrl())) return false;
+    const audio = (currentAudio = prefetched.get(text) ?? makeAudio(text));
+    prefetched.delete(text);
     const stopMeter = await meter(audio);
     try {
       await audio.play(); // 서버가 소리를 만들어 보내기 시작하면 바로 재생
@@ -207,8 +255,12 @@
     /** 호출어 없이 바로 다음 한 문장을 질문으로 받기 (🎤 버튼, 호출어 직후) */
     expectQuestion(timeoutMs = 10_000) {
       setMode("question", timeoutMs);
+      chime("listen"); // "이제 말씀하세요" 신호
       if (!running && wanted) spin();
     },
+
+    prefetch,
+    chime,
 
     /** 네/아니요 기다리기 → Promise<boolean> (시간 초과 시 false) */
     waitForYesNo(timeoutMs = 10_000) {
