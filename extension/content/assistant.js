@@ -27,30 +27,40 @@
   const history = []; // 최근 대화 { user, assistant }
   let busy = false;
   let listenAfter = false; // 말하는 도중 고양이를 누르면, 말을 끊고 바로 질문을 받음
+  let goal = ""; // 손님이 말한 주문 목표 (예: "아이스 아메리카노 큰 사이즈 1잔, 빵 1개") — 화면이 바뀌어도 기억
+  let cartSeen = ""; // 마지막으로 본 장바구니 내용 — 결제 화면에 내역이 안 보여도 목표와 비교할 수 있게
 
   /** 말풍선에 쓰고 + 고양이 입을 움직이며 소리 내어 읽기 */
-  async function speakOut(text) {
-    overlay.say(text);
+  async function speakOut(text, alert) {
+    overlay.say(text, { alert });
     overlay.setSpeaking(true);
     await voice.speak(text);
     overlay.setSpeaking(false);
+    // 무응답 시간은 이지가 말을 마친 때부터 다시 셈 (방금 안내했는데 곧바로 같은 말을 반복하지 않도록)
+    if (lastInteraction) lastInteraction = Date.now();
   }
 
-  // ── 질문 → AI → 안내 ─────────────────────────────
+  // ── 질문(또는 상황) → AI → 안내 ──────────────────────
+  // trigger: voice(손님 질문) / idle·misstap·repeat(막힘) / screen-change(화면이 바뀜 → 이지가 먼저 말할지 판단)
   async function ask(question, trigger = "voice") {
     if (busy) return;
     busy = true;
-    overlay.setStatus("thinking");
-    if (trigger !== "voice") {
-      // 막힘 감지로 먼저 말 걸 때: 깡충 + 앞발 흔들기
-      overlay.cheer();
-      overlay.setMood("wave", 2200);
-    }
-    overlay.say("잠시만요…", { user: trigger === "voice" ? question : "" });
-
+    const proactive = trigger === "screen-change";
     const { state, elements } = EK.readScreen();
+    handledSig = signature(state);
+
+    if (!proactive) {
+      overlay.setStatus("thinking");
+      if (trigger !== "voice") {
+        // 막힘 감지로 먼저 말 걸 때: 깡충 + 앞발 흔들기
+        overlay.cheer();
+        overlay.setMood("wave", 2200);
+      }
+      overlay.say("잠시만요…", { user: trigger === "voice" ? question : "" });
+    }
+
     const request = chrome.runtime
-      .sendMessage({ type: "assist", body: { question, trigger, screenState: state, history } })
+      .sendMessage({ type: "assist", body: { question, trigger, screenState: state, history, goal, cart: cartSeen } })
       .catch((err) => console.warn("[이지키오스크] 서버 요청 실패", err));
 
     // 체감 속도: 질문했는데 답이 금방 안 오면, 조용히 기다리게 하지 않고 "잠시만요"부터 말함
@@ -60,23 +70,54 @@
       if (!quick) ack = speakOut(ACK_PHRASES[ackIndex++ % ACK_PHRASES.length]);
     }
     let reply = await request;
-    if (reply?.speech) voice.prefetch(reply.speech); // "잠시만요" 하는 동안 진짜 답의 소리를 미리 받아 둠
+    // 먼저 말하려던 사이에 화면이 또 바뀌었으면, 지난 화면에 대한 안내는 버리고 지금 화면을 다시 판단
+    if (proactive && signature(EK.readScreen().state) !== handledSig) {
+      busy = false;
+      return afterAsk();
+    }
+    if (reply?.should_speak && reply.speech) voice.prefetch(reply.speech); // "잠시만요" 하는 동안 진짜 답의 소리를 미리 받아 둠
     await ack;
-    if (!reply?.speech) {
-      reply = { speech: "연결이 원활하지 않아요. 잠시 후 다시 말씀해 주세요.", highlight: [], offer_click: null };
+
+    if (!reply || (!reply.speech && !proactive)) {
+      reply = { should_speak: true, speech: "연결이 원활하지 않아요. 잠시 후 다시 말씀해 주세요.", highlight: [], offer_click: null, goal_update: null, alert: "none" };
       overlay.setMood("worried", 4000);
     }
 
-    history.push({ user: trigger === "voice" ? question : `(${trigger})`, assistant: reply.speech });
+    // 주문 목표 기억 (null = 그대로, "" = 지움)
+    if (typeof reply.goal_update === "string") {
+      goal = reply.goal_update.trim();
+      overlay.setGoal(goal);
+      if (!goal) cartSeen = ""; // 주문이 끝나면 장바구니 기억도 지움
+    }
+    // 장바구니 기억 (화면에 내역이 보였을 때만 갱신)
+    if (typeof reply.cart_update === "string" && reply.cart_update.trim()) cartSeen = reply.cart_update.trim();
+
+    // 화면이 바뀌었는데 할 말이 없으면 조용히 끝
+    if (!reply.should_speak || !reply.speech) {
+      busy = false;
+      return afterAsk();
+    }
+
+    history.push({ user: trigger === "voice" ? question : `(${trigger === "screen-change" ? "화면 바뀜" : trigger})`, assistant: reply.speech });
     if (history.length > 4) history.shift();
 
+    const alert = reply.alert && reply.alert !== "none" ? reply.alert : null;
+    if (alert === "upsell" || alert === "membership" || alert === "timeout") {
+      // 꼼수 화면: 깡충 + 앞발 흔들며 먼저 알려 줌
+      overlay.cheer();
+      overlay.setMood("wave", 2200);
+    }
     const targets = (reply.highlight ?? []).map((id) => elements.get(id)).filter(Boolean);
     overlay.highlight(targets);
     overlay.placeFor(targets);
     overlay.setStatus(voice.supported ? "wake" : "nomic");
     // "잠시만요" 도중에 고양이를 눌러 말을 끊었다면, 답은 글자로만 보여 주고 바로 새 질문을 들음
-    if (listenAfter) overlay.say(reply.speech);
-    else await speakOut(reply.speech);
+    if (listenAfter) overlay.say(reply.speech, { alert });
+    else {
+      speakingProactive = proactive;
+      await speakOut(reply.speech, alert);
+      speakingProactive = false;
+    }
 
     const target = reply.offer_click && elements.get(reply.offer_click);
     if (target && !listenAfter) await offerClick(target);
@@ -88,7 +129,47 @@
       listenAfter = false;
       voice.expectQuestion();
     }
+    afterAsk();
   }
+
+  // ── 화면 바뀜 감지: 손님이 묻지 않아도, 화면이 바뀌면 이지가 먼저 판단 ──────
+  // 화면의 "모양"(창이 떴는지, 제목, 버튼 이름들)이 바뀌었을 때만 AI에게 물어봅니다.
+  // (남은 시간 숫자, 수량 숫자처럼 자잘한 변화로는 묻지 않음)
+  const SETTLE_MS = 400; // 화면이 바뀌고 이만큼 조용해지면 판단
+  let handledSig = "";
+  let settleTimer = null;
+  let speakingProactive = false; // 화면 바뀜으로 먼저 말하는 중 (화면이 또 바뀌면 바로 멈춤)
+
+  function signature(state) {
+    const labels = state.buttons
+      .filter((b) => !b.context) // 줄마다 반복되는 +/−/✕ 같은 버튼은 제외
+      .slice(0, 16)
+      .map((b) => b.label.replace(/[\d,]+원|\d+/g, "#")); // 가격·숫자 변화는 무시
+    return `${state.popup}|${state.heading ?? ""}|${labels.join("·")}`;
+  }
+
+  function checkScreen() {
+    if (busy || voice.isSpeaking()) {
+      // 지난 화면에 대한 안내를 말하는 도중에 화면이 바뀌면 바로 멈춤 → 끝나면 afterAsk 에서 새 화면을 판단
+      if (speakingProactive && signature(EK.readScreen().state) !== handledSig) voice.stop();
+      return;
+    }
+    if (voice.getMode() !== "wake") return; // 손님이 말하려는 중(질문·네/아니요)이면 끼어들지 않음
+    if (!lastInteraction) return; // 아직 아무도 화면을 만지지 않았으면 먼저 말 걸지 않음
+    const sig = signature(EK.readScreen().state);
+    if (sig === handledSig) return;
+    ask("", "screen-change");
+  }
+  function afterAsk() {
+    // 말하는 동안 화면이 또 바뀌었으면 다시 확인
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(checkScreen, SETTLE_MS);
+  }
+
+  new MutationObserver(() => {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(checkScreen, SETTLE_MS);
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden", "style"] });
 
   // ── 대신 누르기: 손님이 "네"라고 해야만 누릅니다 ───────────
   async function offerClick(el) {
@@ -202,7 +283,12 @@
     },
   });
 
-  // 개발용: 콘솔에서 EK.ask("세트는 어떻게 시켜요?") 로 말 없이 테스트
+  // 처음 화면은 "이미 본 화면"으로 기록 (바뀐 게 없으면 먼저 말 걸지 않음)
+  handledSig = signature(EK.readScreen().state);
+
+  // 개발용: 콘솔에서 EK.ask("세트는 어떻게 시켜요?") 로 말 없이 테스트, EK.goal() 로 기억한 주문 목표 확인
   EK.ask = ask;
+  EK.goal = () => goal;
+  EK.isBusy = () => busy || voice.isSpeaking(); // 테스트용: 이지가 아직 판단·말하는 중인지
   console.log("[이지키오스크] 보조 도구가 켜졌습니다. 콘솔에서 EK.readScreen() 으로 화면 읽기 결과를 볼 수 있어요.");
 })();

@@ -1,4 +1,4 @@
-// OpenAI API 호출부 — 화면 정보 + 질문을 보내고 { speech, highlight, offer_click } JSON을 받습니다.
+// OpenAI API 호출부 — 화면 정보 + 주문 목표 + 질문(또는 상황)을 보내고 안내 JSON을 받습니다. (형식: prompt.js 의 RESPONSE_SCHEMA)
 
 import OpenAI from "openai";
 import { SYSTEM_PROMPT, RESPONSE_SCHEMA } from "./prompt.js";
@@ -13,7 +13,7 @@ const REASONING_EFFORT = process.env.OPENAI_REASONING_EFFORT ?? "low";
 let client;
 export const getClient = () => (client ??= new OpenAI());
 
-const SORRY = { speech: "죄송해요, 잠시 후 다시 말씀해 주세요.", highlight: [], offer_click: null };
+const SORRY = { should_speak: true, speech: "죄송해요, 잠시 후 다시 말씀해 주세요.", highlight: [], offer_click: null, goal_update: null, cart_update: null, alert: "none" };
 
 // 확장 프로그램이 감지한 "막힘" 종류 → AI에게 전달할 설명
 const STUCK_TRIGGERS = {
@@ -21,14 +21,22 @@ const STUCK_TRIGGERS = {
   misstap: "막힘(헛터치) — 손님이 버튼이 아닌 곳을 여러 번 눌렀습니다.",
   repeat: "막힘(같은 동작 반복) — 손님이 이전·취소 같은 버튼을 반복해서 눌렀습니다.",
 };
+// 손님이 묻지 않았는데 이지가 먼저 판단하는 상황
+const SCREEN_CHANGE = "화면 바뀜 — 손님이 버튼을 눌러 화면이 바뀌었거나 새 창이 떴습니다. 먼저 말할지(should_speak) 정하세요.";
 
-function buildUserContent({ question, trigger, screenState, history }) {
-  const parts = [`[현재 화면]\n${JSON.stringify(screenState)}`];
+function buildUserContent({ question, trigger, screenState, history, goal, cart }) {
+  const parts = [
+    `[현재 화면]\n${JSON.stringify(screenState)}`,
+    `[주문 목표]\n${goal || "(아직 없음)"}`,
+    `[장바구니 기억]\n${cart || "(아직 못 봄)"}`,
+  ];
   if (history.length > 0) {
     const lines = history.map((t) => `손님: ${t.user}\n안내원: ${t.assistant}`).join("\n");
     parts.push(`[최근 대화]\n${lines}`);
   }
-  if (STUCK_TRIGGERS[trigger]) {
+  if (trigger === "screen-change") {
+    parts.push(`[상황] ${SCREEN_CHANGE}`);
+  } else if (STUCK_TRIGGERS[trigger]) {
     parts.push(`[상황] ${STUCK_TRIGGERS[trigger]}`);
   } else {
     parts.push(`[손님 질문]\n${question}`);
@@ -36,12 +44,12 @@ function buildUserContent({ question, trigger, screenState, history }) {
   return parts.join("\n\n");
 }
 
-export async function askLLM({ question = "", trigger = "voice", screenState, history = [] }) {
+export async function askLLM({ question = "", trigger = "voice", screenState, history = [], goal = "", cart = "" }) {
   // 매 요청을 한 번의 입력으로 보냅니다. 최근 대화는 본문에 텍스트로 넣어 단순하게 유지합니다.
   const response = await getClient().responses.create({
     model: MODEL,
     instructions: SYSTEM_PROMPT,
-    input: buildUserContent({ question, trigger, screenState, history }),
+    input: buildUserContent({ question, trigger, screenState, history, goal, cart }),
     max_output_tokens: 2000,
     ...(REASONING_EFFORT && { reasoning: { effort: REASONING_EFFORT } }),
     text: {

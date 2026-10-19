@@ -293,5 +293,6 @@
     },
 
     isSpeaking: () => speaking,
+    getMode: () => mode, // wake | question | confirm
   };
 })();

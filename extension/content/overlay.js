@@ -34,6 +34,20 @@
     .user { font-size: 15px; color: #6b645a; margin-top: 2px; }
     .user:empty { display: none; }
     .ai { font-size: 23px; font-weight: 800; line-height: 1.45; margin-top: 4px; }
+
+    /* 🎯 주문 목표: 접혀 있어도 항상 보임 */
+    .goal { display: none; margin-top: 6px; font-size: 14px; font-weight: 700; color: #1e1a16;
+      background: #eaf7f2; border-radius: 10px; padding: 5px 10px; }
+    .goal.show { display: block; }
+    .goal b { color: #2c937a; }
+    /* 🛡️ 꼼수 경고 표시 */
+    .alert { display: none; width: fit-content; margin-bottom: 6px; font-size: 14px; font-weight: 900;
+      color: #fff; border-radius: 999px; padding: 4px 12px; }
+    .alert.show { display: block; }
+    .alert.upsell, .alert.membership { background: #e5484d; }
+    .alert.timeout { background: #f59e0b; color: #1e1a16; }
+    .alert.price_check { background: #2563eb; }
+    .bubble.compact .alert { display: none; }
     .confirm { display: none; gap: 10px; margin-top: 10px; }
     .confirm.show { display: flex; }
     .confirm button { pointer-events: auto; flex: 1; font: inherit; font-size: 20px; font-weight: 800;
@@ -79,16 +93,19 @@
             <span class="tag">이지</span>
           </button>
           <div class="bubble compact">
+            <div class="alert"></div>
             <div class="status"></div>
             <div class="user"></div>
             <div class="ai"></div>
             <div class="confirm"><button class="yes">네, 눌러 주세요</button><button class="no">아니요</button></div>
+            <div class="goal"></div>
           </div>
         </div>
       </div>`;
     const $ = (s) => root.querySelector(s);
     els = { hls: $(".hls"), buddy: $(".buddy"), cat: $(".cat"), bubble: $(".bubble"), status: $(".status"),
-      user: $(".user"), ai: $(".ai"), confirm: $(".confirm"), yes: $(".yes"), no: $(".no") };
+      user: $(".user"), ai: $(".ai"), confirm: $(".confirm"), yes: $(".yes"), no: $(".no"),
+      goal: $(".goal"), alert: $(".alert") };
     els.cat.addEventListener("click", onCatClick);
     setStatus("wake");
   }
@@ -149,11 +166,26 @@
   }
 
   /** 말풍선에 안내 문장 표시. 일정 시간 뒤 작게 접힘. */
-  function say(text, { user } = {}) {
+  // 키오스크 꼼수를 짚어 줄 때 말풍선 위에 붙는 표시
+  const ALERT_LABEL = {
+    upsell: "🛡️ 광고예요 · 안 사셔도 돼요",
+    membership: "🛡️ 안 하셔도 주문할 수 있어요",
+    timeout: "⏰ 시간이 얼마 안 남았어요",
+    price_check: "🧾 결제 전 주문 확인",
+  };
+  function say(text, { user, alert } = {}) {
     if (user !== undefined) els.user.textContent = user ? `“${user}”` : "";
     els.ai.textContent = text;
+    els.alert.className = `alert ${alert && ALERT_LABEL[alert] ? `show ${alert}` : ""}`;
+    els.alert.textContent = ALERT_LABEL[alert] ?? "";
     els.bubble.classList.remove("compact");
     clearTimeout(collapseTimer);
+  }
+
+  /** 🎯 손님이 말한 주문 목표를 말풍선 아래에 계속 보여 줌 (빈 문자열이면 숨김) */
+  function setGoal(goal) {
+    els.goal.classList.toggle("show", Boolean(goal));
+    els.goal.innerHTML = goal ? `🎯 <b>주문할 것</b> ${goal.replace(/[<>&]/g, "")}` : "";
   }
   function collapseLater(ms = 8000) {
     clearTimeout(collapseTimer);
@@ -220,7 +252,7 @@
   }
 
   EK.overlay = {
-    init, setStatus, setSpeaking, setMouth, cheer, setMood, lookAt, placeFor, say, collapseLater, showUserSpeech,
+    init, setStatus, setSpeaking, setMouth, cheer, setMood, lookAt, placeFor, say, setGoal, collapseLater, showUserSpeech,
     highlight, clearHighlights, askConfirm, hideConfirm, HOST_ID,
   };
 })();

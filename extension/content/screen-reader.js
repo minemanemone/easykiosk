@@ -46,8 +46,11 @@
       [r.left + r.width * 0.75, r.top + r.height * 0.75],
     ];
     return points.some(([x, y]) => {
-      const hit = document.elementFromPoint(Math.min(Math.max(x, 0), innerWidth - 1), Math.min(Math.max(y, 0), innerHeight - 1));
-      return hit && (el.contains(hit) || hit.id === HOST_ID);
+      // 우리 고양이·말풍선은 건너뛰고 그 아래에 있는 키오스크 요소를 봅니다.
+      // (고양이 밑에 있다고 "누를 수 있음"으로 치면, 팝업 뒤 버튼이 섞이고 고양이가 움직일 때마다 화면이 바뀐 것처럼 보임)
+      const hits = document.elementsFromPoint(Math.min(Math.max(x, 0), innerWidth - 1), Math.min(Math.max(y, 0), innerHeight - 1));
+      const hit = hits.find((h) => !isOurs(h));
+      return hit && el.contains(hit);
     });
   }
 
