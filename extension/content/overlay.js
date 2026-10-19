@@ -20,24 +20,26 @@
 
     ${EK.cat.css}
 
-    /* 말풍선 */
+    /* 말풍선: 흰 바탕 + 민트 테두리 (검은 고양이와 대비, 어르신이 읽기 쉬운 검은 글씨) */
     .bubble { position: relative; box-sizing: border-box; width: min(560px, calc(100vw - 150px));
-      background: #141b2b; color: #f9fafb; border-radius: 20px; padding: 12px 18px;
-      box-shadow: 0 8px 24px rgb(0 0 0 / 0.3); }
-    .bubble::before { content: ""; position: absolute; left: -9px; top: 50%; transform: translateY(-50%);
-      border: 10px solid transparent; border-left: 0; border-right-color: #141b2b; }
-    .bubble.compact { width: auto; max-width: min(420px, calc(100vw - 150px)); padding: 9px 14px; }
+      background: #fff; color: #1e1a16; border: 3px solid #3fb596; border-radius: 20px; padding: 12px 18px;
+      box-shadow: 0 8px 24px rgb(0 0 0 / 0.22); }
+    .bubble::before, .bubble::after { content: ""; position: absolute; top: 50%; transform: translateY(-50%);
+      border: solid transparent; border-left: 0; }
+    .bubble::before { left: -13px; border-width: 11px 13px 11px 0; border-right-color: #3fb596; }
+    .bubble::after { left: -8px; border-width: 8px 9px 8px 0; border-right-color: #fff; }
+    .bubble.compact { width: auto; max-width: min(420px, calc(100vw - 150px)); padding: 8px 14px; }
     .bubble.compact .ai, .bubble.compact .user { display: none; }
-    .status { font-size: 15px; color: #fcd34d; font-weight: 700; }
-    .user { font-size: 15px; color: #9ca3af; margin-top: 2px; }
+    .status { font-size: 15px; color: #2c937a; font-weight: 800; }
+    .user { font-size: 15px; color: #6b645a; margin-top: 2px; }
     .user:empty { display: none; }
     .ai { font-size: 23px; font-weight: 800; line-height: 1.45; margin-top: 4px; }
     .confirm { display: none; gap: 10px; margin-top: 10px; }
     .confirm.show { display: flex; }
     .confirm button { pointer-events: auto; flex: 1; font: inherit; font-size: 20px; font-weight: 800;
       border: 0; border-radius: 14px; padding: 14px; cursor: pointer; }
-    .yes { background: #f59e0b; color: #111; }
-    .no { background: #374151; color: #f9fafb; }
+    .yes { background: #3fb596; color: #fff; }
+    .no { background: #efe7dc; color: #1e1a16; }
 
     /* 하이라이트 */
     .hl { position: fixed; box-sizing: border-box; border: 6px solid #2563eb; border-radius: 14px;
@@ -130,8 +132,8 @@
       const dx = t.left + t.width / 2 - (c.left + c.width / 2);
       const dy = t.top + t.height / 2 - (c.top + c.height * 0.4);
       const len = Math.hypot(dx, dy) || 1;
-      gx = (dx / len) * 3;
-      gy = (dy / len) * 3;
+      gx = (dx / len) * EK.cat.GAZE;
+      gy = (dy / len) * EK.cat.GAZE;
     }
     els.cat.style.setProperty("--gx", gx.toFixed(2));
     els.cat.style.setProperty("--gy", gy.toFixed(2));

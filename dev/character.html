@@ -103,8 +103,8 @@
       const r = cat.getBoundingClientRect();
       const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * 0.4);
       const len = Math.hypot(dx, dy) || 1;
-      cat.style.setProperty("--gx", ((dx / len) * 3).toFixed(2));
-      cat.style.setProperty("--gy", ((dy / len) * 3).toFixed(2));
+      cat.style.setProperty("--gx", ((dx / len) * EK.cat.GAZE).toFixed(2));
+      cat.style.setProperty("--gy", ((dy / len) * EK.cat.GAZE).toFixed(2));
     });
     apply();
   </script>
