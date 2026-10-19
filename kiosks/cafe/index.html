@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>하루커피 키오스크</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!--
+    "어려운" 시연용 키오스크: 실제 매장 키오스크에서 어르신이 자주 막히는 요소를 일부러 넣었습니다.
+    (광고 시작 화면, 작은 글씨, 영어 표기, 아이콘만 있는 버튼, 끼워 팔기 창, 포인트 적립, 시간 제한)
+    버튼은 대부분 <div> 로 만들었고, 보조 도구를 위한 장치는 넣지 않습니다.
+  -->
+  <div class="kiosk" id="kiosk">
+    <header class="top" id="top">
+      <div class="logo"><span class="logo-cup">☕</span><span class="logo-en">HARU COFFEE</span><span class="logo-ko">하루커피</span></div>
+      <div class="top-right">
+        <div class="timer" id="timer"></div>
+        <div class="icon-btn" data-act="home" title="home">🏠</div>
+      </div>
+    </header>
+    <main class="screen" id="screen"></main>
+    <div class="modal-wrap" id="modal" hidden></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
