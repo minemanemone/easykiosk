@@ -40,11 +40,25 @@ const BURGER_EN = {
   zero: "a cold zero-sugar cola in a black paper cup with a lid and straw",
 };
 
+// 기본 설명이 맞지 않는 메뉴는 따로 적음 (따뜻한 음료, 에스프레소, 탄산음료 등)
+const OVERRIDE = {
+  "burger/cola": "dark brown fizzy cola with visible bubbles and ice cubes in a clear glass, no straw",
+  "burger/cider": "clear colorless sparkling lemon-lime soda with bubbles, ice cubes and a lime slice in a clear glass",
+  "burger/zero": "dark cola with bubbles and ice in a clear glass, with a black and silver zero-sugar style coaster, no text",
+  "cafe/espresso": "a single shot of espresso with golden crema in a small white ceramic demitasse cup on a saucer",
+  "cafe/cappuccino": "a hot cappuccino with thick milk foam and latte art in a white ceramic cup on a saucer",
+  "cafe/yuja": "hot Korean citron tea (yuja-cha) with citron peel strips in a clear glass mug, steam rising",
+  "cafe/chamomile": "hot chamomile tea, pale golden color, in a clear glass teacup with a few chamomile flowers beside it",
+};
+
 const jobs = [
   ...BURGER_MENU.map((m) => ({ kiosk: "burger", id: m.id, name: m.name, desc: BURGER_EN[m.id] })),
   ...SET_DRINKS.filter((d) => !BURGER_MENU.some((m) => m.id === d.id)).map((d) => ({ kiosk: "burger", id: d.id, name: d.name, desc: BURGER_EN[d.id] })),
   ...CAFE_MENU.map((m) => ({ kiosk: "cafe", id: m.id, name: m.name, desc: `${m.en}${m.dessert ? "" : m.opts.temp === "ice" ? ", iced, in a clear plastic cup" : ", iced, in a clear plastic cup with ice"}` })),
-].filter((j) => !ONLY || j.id === ONLY);
+]
+  .map((j) => ({ ...j, desc: OVERRIDE[`${j.kiosk}/${j.id}`] ?? j.desc }))
+  // --only 는 쉼표로 여러 개 가능: --only cola,cider
+  .filter((j) => !ONLY || ONLY.split(",").includes(j.id));
 
 const prompt = (j) =>
   `Professional commercial food photography of ${j.desc} (${j.name}). ` +

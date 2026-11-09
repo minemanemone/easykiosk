@@ -244,3 +244,35 @@ body {
 .langs { display: flex; justify-content: center; gap: 10px; margin-top: 16px; animation: none; }
 .langs .lg { font-size: 14px; font-weight: 700; padding: 8px 16px; border-radius: 999px; border: 1.5px solid rgb(255 255 255 / 0.45); color: #fff; }
 .langs .lg.on { background: #fff; color: var(--navy); }
+
+/* ── 세로로 긴 키오스크 화면(1458px)에 맞게: 포인트·결제·완료 화면을 화면 가운데에 크게 ── */
+.point { justify-content: center; gap: 4px; padding-bottom: 80px; }
+.pt-title { font-size: 30px; }
+.pt-sub { font-size: 15px; }
+.pt-num { font-size: 40px; margin: 34px 0 28px; }
+.pad { width: min(100%, 540px); gap: 14px; }
+.key { height: 96px; font-size: 34px; border-radius: 16px; }
+.key.small { font-size: 18px; }
+.pt-ok { width: min(100%, 540px); font-size: 22px; padding: 22px; margin-top: 26px; }
+.pt-skip { font-size: 13px; margin-top: 18px; }
+
+.pay { justify-content: flex-start; }
+.pay-title { font-size: 30px; margin-top: 70px; }
+.pay-sum { font-size: 16px; margin-top: 10px; }
+.pay-sum b { font-size: 24px; }
+.pay-grid { gap: 18px; padding: 40px 28px 24px; }
+.pm { padding: 56px 10px; font-size: 20px; gap: 16px; border-radius: 22px; }
+.pm-ico { font-size: 64px; }
+.pay-note { font-size: 13px; }
+
+.done { gap: 18px; padding-bottom: 80px; }
+.done-ok { width: 130px; height: 130px; font-size: 72px; }
+.done-t { font-size: 34px; }
+.ticket { padding: 18px 70px; }
+.ticket small { font-size: 16px; }
+.ticket b { font-size: 92px; }
+.done-sub { font-size: 16px; }
+.rc-q { font-size: 20px; margin-top: 30px; }
+.rc-q.thanks { font-size: 24px; }
+.rc-row { gap: 16px; }
+.rc { font-size: 20px; padding: 18px 40px; border-radius: 16px; }

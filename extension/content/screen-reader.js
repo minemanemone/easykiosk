@@ -105,6 +105,19 @@
     return { left, top, right, bottom, width: right - left, height: bottom - top };
   }
 
+  /** 버튼들을 감싸는 가장 작은 상자(키오스크 화면 틀) — 버튼끼리만 잰 영역보다 실제 화면 가장자리에 가까움 */
+  function frameOf(els, a) {
+    let cur = els[0]?.parentElement;
+    for (; cur && cur !== document.body; cur = cur.parentElement) {
+      if (els.every((e) => cur.contains(e))) {
+        const r = cur.getBoundingClientRect();
+        if (r.width < innerWidth - 4) return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+        break;
+      }
+    }
+    return a;
+  }
+
   function whereOf(r, a) {
     const cx = r.left + r.width / 2 - a.left;
     const cy = r.top + r.height / 2 - a.top;
@@ -166,6 +179,7 @@
       .map((el) => [el, el.getBoundingClientRect()])
       .filter(([el, r]) => inViewport(r) && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
     const area = appArea(visible.map(([, r]) => r));
+    EK.onArea?.(frameOf(visible.map(([el]) => el), area)); // 오버레이가 키오스크 옆 빈 공간에 고양이를 둘 수 있게 알려 줌
     for (const [el, r] of visible) {
       if (buttons.length >= MAX_BUTTONS) break;
       if (!isReachable(el, r)) {

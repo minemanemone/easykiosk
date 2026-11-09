@@ -17,6 +17,12 @@
       max-width: calc(100vw - 24px); transition: top 0.3s, bottom 0.3s; }
     .buddy.top { top: 12px; }
     .buddy.bottom { bottom: 12px; }
+    /* 키오스크 옆에 빈 공간이 있으면: 그 공간에 고양이를 두고 말풍선은 고양이 아래로 (키오스크를 가리지 않음) */
+    .buddy.side { left: 16px; padding-top: 6px; top: var(--side-top, 16px) !important; bottom: auto !important; width: var(--side-w, 320px);
+      flex-direction: column; align-items: flex-start; gap: 30px; } /* 이름표(이지)가 말풍선에 가리지 않게 */
+    .buddy.side .bubble, .buddy.side .bubble.compact { width: 100%; max-width: none; }
+    .buddy.side .bubble::before { left: 44px; top: -14px; transform: none; border-width: 0 12px 14px; border-color: transparent transparent #3fb596; }
+    .buddy.side .bubble::after { left: 47px; top: -9px; transform: none; border-width: 0 9px 10px; border-color: transparent transparent #fff; }
 
     ${EK.cat.css}
 
@@ -157,7 +163,26 @@
   }
 
   /** 하이라이트한 버튼이 위쪽에 있으면 고양이·말풍선은 아래로, 아니면 위로 */
+  /** 키오스크 화면 영역(area)을 받아, 왼쪽에 빈 공간이 넉넉하면 고양이를 그쪽으로 옮김 */
+  const SIDE_MIN = 300; // 이만큼(px) 비어 있어야 옆에 둠
+  function fitArea(area) {
+    if (!els) return;
+    const side = area.left >= SIDE_MIN;
+    els.buddy.classList.toggle("side", side);
+    if (side) {
+      els.buddy.style.setProperty("--side-w", `${Math.min(area.left - 40, 520)}px`); // 키오스크와 24px 띄움
+      els.buddy.style.setProperty("--side-top", `${Math.max(16, area.top)}px`);
+    }
+  }
+  EK.onArea = fitArea;
+  let resizeTimer;
+  addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => EK.readScreen?.(), 300); // 화면을 다시 읽으면 fitArea 가 불림
+  });
+
   function placeFor(targets) {
+    if (els.buddy.classList.contains("side")) return setTimeout(() => lookAt(targets[0]), 50); // 옆자리면 옮길 필요 없음
     const nearTop = targets.some((el) => el.getBoundingClientRect().top < 230);
     els.buddy.classList.toggle("top", !nearTop);
     els.buddy.classList.toggle("bottom", nearTop);
