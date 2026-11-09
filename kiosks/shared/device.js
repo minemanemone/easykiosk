@@ -15,7 +15,7 @@ device.insertAdjacentHTML(
 );
 
 function fit() {
-  const margin = 16;
+  const margin = 8;
   const s = Math.min((innerWidth - margin * 2) / device.offsetWidth, (innerHeight - margin * 2) / device.offsetHeight);
   device.style.setProperty("--s", s.toFixed(4));
 }

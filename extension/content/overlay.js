@@ -18,7 +18,7 @@
     .buddy.top { top: 12px; }
     .buddy.bottom { bottom: 12px; }
     /* 키오스크 옆에 빈 공간이 있으면: 그 공간에 고양이를 두고 말풍선은 고양이 아래로 (키오스크를 가리지 않음) */
-    .buddy.side { left: 16px; padding-top: 6px; top: var(--side-top, 16px) !important; bottom: auto !important; width: var(--side-w, 320px);
+    .buddy.side { left: var(--side-left, 16px); padding-top: 6px; top: var(--side-top, 16px) !important; bottom: auto !important; width: var(--side-w, 320px);
       flex-direction: column; align-items: flex-start; gap: 30px; } /* 이름표(이지)가 말풍선에 가리지 않게 */
     .buddy.side .bubble, .buddy.side .bubble.compact { width: 100%; max-width: none; }
     .buddy.side .bubble::before { left: 44px; top: -14px; transform: none; border-width: 0 12px 14px; border-color: transparent transparent #3fb596; }
@@ -170,7 +170,10 @@
     const side = area.left >= SIDE_MIN;
     els.buddy.classList.toggle("side", side);
     if (side) {
-      els.buddy.style.setProperty("--side-w", `${Math.min(area.left - 40, 520)}px`); // 키오스크와 24px 띄움
+      // 키오스크 바로 왼쪽에 붙여 둠 (화면 구석에 멀리 떨어져 있지 않게), 키오스크와 28px 띄움
+      const w = Math.min(area.left - 44, 460);
+      els.buddy.style.setProperty("--side-w", `${w}px`);
+      els.buddy.style.setProperty("--side-left", `${area.left - w - 28}px`);
       els.buddy.style.setProperty("--side-top", `${Math.max(16, area.top)}px`);
     }
   }
