@@ -359,7 +359,9 @@ button:focus-visible { outline: 4px solid var(--accent); outline-offset: 3px; }
 .done-hint.small { font-size: 0.75rem; opacity: 0.8; }
 
 /* ── 실제 매장처럼: 광고 영역, 사진 메뉴, 언어·접근성 버튼 (820×1458 화면 기준) ── */
-.thumb img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.18)); }
+/* 사진이 칸보다 크게 그려져 넘치지 않도록: 칸을 flex 로, 사진은 칸 안에 맞춤 */
+.thumb { display: flex !important; align-items: center; justify-content: center; overflow: hidden; }
+.thumb img { width: 100%; height: 100%; min-height: 0; object-fit: contain; display: block; filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.18)); }
 
 #screen-home { justify-content: flex-start; gap: 1.1rem; padding-top: 0; }
 .promo {
