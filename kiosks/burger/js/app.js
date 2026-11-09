@@ -43,7 +43,9 @@ function renderSteps() {
   });
 }
 
-const thumb = (m) => `<span class="thumb cat-${m.category}">${m.emoji}</span>`;
+// 메뉴 사진 (img/메뉴id.webp). 사진이 없으면 이모지로 대신 보여 줌
+const photo = (id, emoji) => `<img src="img/${id}.webp" alt="" data-e="${emoji}" onerror="this.replaceWith(this.dataset.e)" />`;
+const thumb = (m) => `<span class="thumb cat-${m.category}">${photo(m.id, m.emoji)}</span>`;
 const cartCount = () => state.cart.reduce((n, c) => n + c.qty, 0);
 
 function renderMenu() {
@@ -175,11 +177,11 @@ function renderModal() {
     html += section(
       "단품 또는 세트를 골라 주세요",
       `<button class="opt-card ${sel(o.set === false)}" data-action="opt-set" data-arg="single">
-         <span class="opt-emoji">${m.emoji}</span><span class="opt-name">단품</span>
+         <span class="opt-emoji">${photo(m.id, m.emoji)}</span><span class="opt-name">단품</span>
          <span class="opt-sub">버거만</span><span class="opt-price">${won(m.price)}</span>
        </button>
        <button class="opt-card ${sel(o.set === true)}" data-action="opt-set" data-arg="set">
-         <span class="opt-emoji">${m.emoji}🍟🥤</span><span class="opt-name">세트</span>
+         <span class="opt-emoji set">${photo(m.id, m.emoji)}${photo("fries", "🍟")}${photo("cola", "🥤")}</span><span class="opt-name">세트</span>
          <span class="opt-sub">감자튀김 + 음료</span><span class="opt-price">${won(m.price + SET_EXTRA_PRICE)}</span>
        </button>`,
     );
@@ -188,7 +190,7 @@ function renderModal() {
         "세트 음료를 골라 주세요",
         SET_DRINKS.map(
           (d) => `<button class="opt-card ${sel(o.drink === d.id)}" data-action="opt-drink" data-arg="${d.id}">
-            <span class="opt-emoji">${d.emoji}</span><span class="opt-name">${d.name}</span></button>`,
+            <span class="opt-emoji">${photo(d.id, d.emoji)}</span><span class="opt-name">${d.name}</span></button>`,
         ).join(""),
         3,
       );
@@ -242,7 +244,22 @@ function missingOption() {
 const actions = {
   "go-home": () => {
     state = initialState();
+    $(".kiosk").classList.remove("big-text", "low");
+    document.querySelectorAll(".assist").forEach((b) => b.classList.remove("on"));
   },
+  // 시작 화면의 언어·접근성 버튼 (실제 키오스크처럼 있지만, 이 시연용 키오스크는 한국어만 지원)
+  lang: (arg) => {
+    if (arg !== "ko") toast("죄송합니다. 지금은 한국어만 지원합니다");
+  },
+  "big-text": () => {
+    const on = $(".kiosk").classList.toggle("big-text");
+    document.querySelector('[data-action="big-text"]').classList.toggle("on", on);
+  },
+  "low-screen": () => {
+    const on = $(".kiosk").classList.toggle("low");
+    document.querySelector('[data-action="low-screen"]').classList.toggle("on", on);
+  },
+  "call-staff": () => toast("직원을 불렀습니다. 잠시만 기다려 주세요"),
   "order-type": (arg) => Object.assign(state, { orderType: arg, screen: "menu" }),
   category: (arg) => (state.category = arg),
   "open-item": (arg) => (state.modal = { itemId: arg, set: null, drink: null, temp: null, qty: 1 }),

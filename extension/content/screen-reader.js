@@ -94,11 +94,22 @@
     );
   }
 
-  function whereOf(r) {
-    const cx = r.left + r.width / 2;
-    const cy = r.top + r.height / 2;
-    const v = cy < innerHeight / 3 ? "위쪽" : cy > (innerHeight * 2) / 3 ? "아래쪽" : "가운데";
-    const h = cx < innerWidth / 3 ? "왼쪽" : cx > (innerWidth * 2) / 3 ? "오른쪽" : "가운데";
+  /** 키오스크 화면이 차지하는 영역 — 보이는 버튼들을 모두 감싸는 상자.
+   *  (키오스크가 큰 창 가운데에 작게 떠 있어도 "왼쪽/오른쪽", "팝업" 판단을 키오스크 기준으로 하기 위해) */
+  function appArea(rects) {
+    if (!rects.length) return { left: 0, top: 0, right: innerWidth, bottom: innerHeight, width: innerWidth, height: innerHeight };
+    const left = Math.max(0, Math.min(...rects.map((r) => r.left)));
+    const top = Math.max(0, Math.min(...rects.map((r) => r.top)));
+    const right = Math.min(innerWidth, Math.max(...rects.map((r) => r.right)));
+    const bottom = Math.min(innerHeight, Math.max(...rects.map((r) => r.bottom)));
+    return { left, top, right, bottom, width: right - left, height: bottom - top };
+  }
+
+  function whereOf(r, a) {
+    const cx = r.left + r.width / 2 - a.left;
+    const cy = r.top + r.height / 2 - a.top;
+    const v = cy < a.height / 3 ? "위쪽" : cy > (a.height * 2) / 3 ? "아래쪽" : "가운데";
+    const h = cx < a.width / 3 ? "왼쪽" : cx > (a.width * 2) / 3 ? "오른쪽" : "가운데";
     if (v === "가운데" && h === "가운데") return "화면 가운데";
     if (h === "가운데") return `화면 ${v}`;
     if (v === "가운데") return `화면 ${h}`;
@@ -106,17 +117,18 @@
   }
 
   /** 화면 위에 떠 있는 창(팝업) 찾기 */
-  function findPopup() {
+  function findPopup(a, coveredEl) {
     const dialog = [...document.querySelectorAll("dialog[open], [role=dialog], [aria-modal=true]")].find(
       (d) => !isOurs(d) && d.checkVisibility(),
     );
     if (dialog) return dialog;
-    // 화면 가운데를 덮고 있는 큰 fixed/absolute 레이어
-    let cur = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
-    const minArea = innerWidth * innerHeight * 0.3;
+    // 키오스크 화면 가운데를 덮고 있는 큰 fixed/absolute 레이어
+    let cur = document.elementsFromPoint(a.left + a.width / 2, a.top + a.height / 2).find((h) => !isOurs(h));
+    const minArea = a.width * a.height * 0.3;
     for (; cur && cur !== document.body; cur = cur.parentElement) {
       const pos = getComputedStyle(cur).position;
-      if ((pos === "fixed" || pos === "absolute") && !isOurs(cur)) {
+      // 가려진 버튼까지 품고 있는 층(키오스크 전체 틀 등)은 팝업이 아님
+      if ((pos === "fixed" || pos === "absolute") && !isOurs(cur) && !cur.contains(coveredEl)) {
         const r = cur.getBoundingClientRect();
         if (r.width * r.height >= minArea) return cur;
       }
@@ -149,12 +161,16 @@
     const elements = new Map();
     const buttons = [];
     let covered = 0;
-    for (const el of candidates) {
+    let coveredEl = null; // 팝업 등에 가려진 버튼 하나
+    const visible = candidates
+      .map((el) => [el, el.getBoundingClientRect()])
+      .filter(([el, r]) => inViewport(r) && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
+    const area = appArea(visible.map(([, r]) => r));
+    for (const [el, r] of visible) {
       if (buttons.length >= MAX_BUTTONS) break;
-      const r = el.getBoundingClientRect();
-      if (!inViewport(r) || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
       if (!isReachable(el, r)) {
         covered++;
+        coveredEl ??= el;
         continue;
       }
       const id = `b${buttons.length + 1}`;
@@ -163,7 +179,7 @@
       buttons.push({
         id,
         label,
-        where: whereOf(r),
+        where: whereOf(r, area),
         ...(isSelected(el) && { selected: true }),
         ...(disabled && { disabled: true }),
       });
@@ -179,7 +195,7 @@
     }
 
     // 뒤쪽 버튼이 가려져 있을 때만 "팝업이 떠 있다"고 판단 (화면 전체가 fixed 인 앱 오판 방지)
-    const popupEl = covered > 0 ? findPopup() : null;
+    const popupEl = covered > 0 ? findPopup(area, coveredEl) : null;
     const heading = [...document.querySelectorAll("h1, h2, h3, [role=heading]")].find(
       (h) => !isOurs(h) && h.checkVisibility() && inViewport(h.getBoundingClientRect()),
     );

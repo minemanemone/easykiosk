@@ -11,9 +11,12 @@ const TIME_LIMIT = 90; // 초
 const WARN_AT = 15; // 남은 시간이 이만큼이면 경고 창
 
 const ADS = [
-  { badge: "AUTUMN NEW", emoji: "🎃", title: "달콤한 가을,<br />단호박 라떼", sub: "10.1 ~ 11.30 한정 · 사이즈업 무료", bg: "ad-pumpkin" },
-  { badge: "EVENT", emoji: "🍓", title: "딸기 스무디<br />오후 2시~5시 20% 할인", sub: "멤버십 적립 시 추가 5% 적립", bg: "ad-berry" },
+  { badge: "AUTUMN NEW", photo: "pumpkin", title: "달콤한 가을,<br />단호박 라떼", sub: "10.1 ~ 11.30 한정 · 사이즈업 무료", bg: "ad-pumpkin" },
+  { badge: "EVENT", photo: "strawberry-sm", title: "딸기 스무디<br />오후 2시~5시 20% 할인", sub: "멤버십 적립 시 추가 5% 적립", bg: "ad-berry" },
 ];
+
+// 메뉴 사진 (img/메뉴id.webp). 사진이 없으면 이모지로 대신 보여 줌
+const photo = (m) => `<img src="img/${m.id}.webp" alt="" data-e="${m.emoji}" onerror="this.replaceWith(this.dataset.e)" />`;
 
 const initialState = () => ({
   screen: "attract", // attract | menu | option | point | pay | done
@@ -66,18 +69,22 @@ function attractView() {
   return `<div class="attract tap" data-act="start">
       <div class="ad ${ad.bg}" id="ad">
         <span class="ad-badge">${ad.badge}</span>
-        <div class="ad-emoji">${ad.emoji}</div>
+        <img class="ad-photo" src="img/${ad.photo}.webp" alt="" />
         <div class="ad-title">${ad.title}</div>
         <div class="ad-sub">${ad.sub}</div>
       </div>
-      <div class="touch">주문하시려면 화면을 터치해 주세요<small>Touch the screen to order</small></div>
+      <div class="touch">주문하시려면 화면을 터치해 주세요<small>Touch the screen to order</small>
+        <div class="langs">${[["ko", "한국어"], ["en", "English"], ["zh", "中文"], ["ja", "日本語"]]
+          .map(([k, t]) => `<span class="lg tap ${k === "ko" ? "on" : ""}" data-act="lang" data-arg="${k}">${t}</span>`)
+          .join("")}</div>
+      </div>
     </div>`;
 }
 
 function card(m) {
   return `<div class="card tap" data-act="open" data-arg="${m.id}">
       ${m.tag ? `<span class="tag tag-${m.tag}">${m.tag}</span>` : ""}
-      <div class="pic">${m.emoji}</div>
+      <div class="pic">${photo(m)}</div>
       <div class="nm">${m.name}</div>
       <div class="en">${m.en}</div>
       <div class="pr">${won(m.price)}</div>
@@ -154,7 +161,7 @@ function optionView() {
   return `<div class="opt-screen">
       <div class="opt-top"><span class="icon-btn tap" data-act="back">←</span><span class="opt-top-t">옵션 선택</span></div>
       <div class="opt-hero">
-        <div class="pic big">${m.emoji}</div>
+        <div class="pic big">${photo(m)}</div>
         <div><div class="nm">${m.name}</div><div class="en">${m.en}</div><div class="pr">${won(m.price)}</div></div>
       </div>
       <div class="opt-body" id="opt-body">${body}</div>
@@ -213,7 +220,7 @@ function modalView() {
           const m = findMenu(id);
           const added = S.cart.some((c) => c.itemId === id && c.upsell);
           return `<div class="up-item">
-              <div class="pic">${m.emoji}</div><div class="nm">${m.name}</div>
+              <div class="pic">${photo(m)}</div><div class="nm">${m.name}</div>
               <div class="pr"><s>${won(m.price)}</s> ${won(m.price - UPSELL_DISCOUNT)}</div>
               <div class="up-add tap ${added ? "added" : ""}" data-act="upadd" data-arg="${id}">${added ? "담김 ✓" : "+ 담기"}</div>
             </div>`;
@@ -257,6 +264,7 @@ function modalView() {
 let lastScreen = null;
 function render() {
   // 화면이 바뀌면 이전 알림은 지움 (방금 누른 버튼이 띄운 알림은 남김)
+  if (S.screen !== lastScreen && Date.now() - toastAt > 100) $("#toast").hidden = true;
   lastScreen = S.screen;
   const keep = ["#grid", "#opt-body", ".cart-items"].map((s) => [s, $(s)?.scrollTop ?? 0]);
   $("#kiosk").dataset.screen = S.screen;
@@ -307,6 +315,9 @@ function addToCart(d, extra = {}) {
 
 const actions = {
   start: () => (S.screen = "menu"),
+  lang: (a) => {
+    if (a !== "ko") toast("현재 한국어만 지원합니다 · Korean only");
+  },
   home: () => {
     S = initialState();
   },

@@ -1,0 +1,49 @@
+/* 키오스크 "기계" 틀 — 실제 매장 키오스크처럼 9:16 세로 화면 + 테두리 + 아래 장치부(카드 투입구 등)
+   화면 내용(.kiosk)은 820×1458 크기로 고정하고, 기계 전체를 창 크기에 맞게 확대·축소합니다. (device.js) */
+html, body { margin: 0; height: 100%; overflow: hidden; }
+
+.device {
+  --kw: 820px;
+  --kh: 1458px;
+  --bezel: 26px;
+  --chin: 210px;
+  position: fixed; left: 50%; top: 50%;
+  width: calc(var(--kw) + var(--bezel) * 2);
+  height: calc(var(--kh) + var(--bezel) * 2 + var(--chin));
+  padding: var(--bezel) var(--bezel) calc(var(--bezel) + var(--chin));
+  box-sizing: border-box;
+  transform: translate(-50%, -50%) scale(var(--s, 1));
+  transform-origin: center;
+  background: linear-gradient(160deg, #3a3d45, #1b1c21 55%, #111216);
+  border-radius: 46px;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.12),
+    inset 0 -3px 0 rgb(0 0 0 / 0.5),
+    0 40px 90px rgb(0 0 0 / 0.55);
+}
+/* 화면 위 카메라 */
+.device::before {
+  content: ""; position: absolute; top: 9px; left: 50%; width: 9px; height: 9px; margin-left: -4px;
+  border-radius: 50%; background: #0b0c0f; box-shadow: inset 0 0 0 2px #2a2c33;
+}
+
+.device .kiosk {
+  width: var(--kw) !important; height: var(--kh) !important; max-width: none !important;
+  margin: 0 !important; border-radius: 10px !important; box-shadow: 0 0 0 2px #050506 !important;
+}
+
+/* 아래 장치부: 카드 투입구 · 교통카드/삼성페이 단말 · 영수증 출력구 */
+.chin {
+  position: absolute; left: var(--bezel); right: var(--bezel); bottom: 22px; height: calc(var(--chin) - 44px);
+  display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; gap: 26px; align-items: center;
+  font-family: "Pretendard", "Malgun Gothic", sans-serif; color: #9aa0ab; font-size: 17px; font-weight: 700; text-align: center;
+  pointer-events: none; user-select: none;
+}
+.chin-part { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.slot { width: 100%; height: 22px; border-radius: 11px; background: #050506; box-shadow: inset 0 3px 6px #000, 0 1px 0 rgb(255 255 255 / 0.08); position: relative; }
+.slot.card::after { content: "▲ IC"; position: absolute; right: 12px; top: -26px; font-size: 13px; color: #6b7280; }
+.nfc {
+  width: 120px; height: 84px; border-radius: 14px; background: linear-gradient(#262830, #17181d);
+  box-shadow: inset 0 0 0 2px #3a3d46; display: grid; place-items: center; font-size: 34px; color: #59d3ff;
+}
+.slot.receipt { height: 14px; }

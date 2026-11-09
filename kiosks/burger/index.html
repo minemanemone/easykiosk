@@ -6,6 +6,7 @@
   <title>든든버거 키오스크</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="../shared/device.css" />
 </head>
 <body>
   <!-- 일반 키오스크: 보조 도구(확장 프로그램)를 위한 장치는 일부러 넣지 않습니다. -->
@@ -28,11 +29,15 @@
     <main class="screens">
       <!-- 1. 시작: 매장/포장 선택 -->
       <section id="screen-home" class="screen">
-        <div class="hero">
-          <div class="hero-art">🍔</div>
-          <p class="hero-eyebrow">어서 오세요!</p>
-          <h1 class="hero-title">어디에서 드시겠어요?</h1>
+        <div class="promo">
+          <div class="promo-text">
+            <span class="promo-badge">BEST</span>
+            <p class="promo-title">든든한 한 끼<br />불고기버거 세트</p>
+            <p class="promo-sub">감자튀김 + 음료까지 7,000원</p>
+          </div>
+          <img class="promo-img" src="img/bulgogi.webp" alt="" />
         </div>
+        <h1 class="hero-title">어디에서 드시겠어요?</h1>
         <div class="place-row">
           <button class="place-card" data-action="order-type" data-arg="매장">
             <span class="place-icon">🍽️</span>
@@ -45,10 +50,25 @@
             <span class="place-sub">봉투에 담아 드려요</span>
           </button>
         </div>
+        <div class="lang-row">
+          <button class="lang selected" data-action="lang" data-arg="ko">한국어</button>
+          <button class="lang" data-action="lang" data-arg="en">English</button>
+          <button class="lang" data-action="lang" data-arg="zh">中文</button>
+          <button class="lang" data-action="lang" data-arg="ja">日本語</button>
+        </div>
+        <div class="assist-row">
+          <button class="assist" data-action="big-text"><span>🔍</span>큰 글씨</button>
+          <button class="assist" data-action="low-screen"><span>♿</span>낮은 화면</button>
+          <button class="assist" data-action="call-staff"><span>🛎️</span>직원 호출</button>
+        </div>
       </section>
 
       <!-- 2. 메뉴 선택 -->
       <section id="screen-menu" class="screen">
+        <div class="promo-strip">
+          <img src="img/shrimp.webp" alt="" />
+          <p><b>신메뉴 새우버거</b> 출시!<br /><small>통새우가 통째로 들어갔어요</small></p>
+        </div>
         <nav class="tabs" id="category-tabs"></nav>
         <div class="menu-grid" id="menu-grid"></div>
       </section>
@@ -107,6 +127,7 @@
     <div class="toast" id="toast" hidden></div>
   </div>
 
+  <script src="../shared/device.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
