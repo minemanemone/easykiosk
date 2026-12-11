@@ -2,3 +2,6 @@ node_modules/
 .env
 *.log
 .DS_Store
+
+# 한글/워드/파포 임시 잠금 파일
+~$*

@@ -103,9 +103,11 @@
 
     const alert = reply.alert && reply.alert !== "none" ? reply.alert : null;
     if (alert === "upsell" || alert === "membership" || alert === "timeout") {
-      // 꼼수 화면: 깡충 + 앞발 흔들며 먼저 알려 줌
+      // 놓치기 쉬운 화면: 깡충 + 앞발 흔들며 먼저 알려 줌
       overlay.cheer();
       overlay.setMood("wave", 2200);
+    } else if (alert === "mismatch") {
+      overlay.setMood("worried", 3000); // 말씀하신 것과 다름 → 걱정스러운 표정
     }
     const targets = (reply.highlight ?? []).map((id) => elements.get(id)).filter(Boolean);
     overlay.highlight(targets);

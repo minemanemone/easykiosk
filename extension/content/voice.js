@@ -193,6 +193,7 @@
     if (!(await getServerUrl())) return false;
     const audio = (currentAudio = prefetched.get(text) ?? makeAudio(text));
     prefetched.delete(text);
+    audio.playbackRate = EK.settings?.slow ? 0.8 : 1; // 설정: 천천히 말하기
     const stopMeter = await meter(audio);
     try {
       await audio.play(); // 서버가 소리를 만들어 보내기 시작하면 바로 재생
@@ -222,7 +223,7 @@
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "ko-KR";
       u.voice = pickVoice();
-      u.rate = 0.9; // 어르신을 위해 조금 천천히
+      u.rate = EK.settings?.slow ? 0.72 : 0.9; // 어르신을 위해 조금 천천히 (설정에서 더 느리게)
       const stopMouth = fakeMouth();
       let done = false;
       const finish = () => {

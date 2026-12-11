@@ -52,7 +52,8 @@ const OVERRIDE = {
 };
 
 const jobs = [
-  ...BURGER_MENU.map((m) => ({ kiosk: "burger", id: m.id, name: m.name, desc: BURGER_EN[m.id] })),
+  // photo 가 있는 메뉴는 다른 메뉴의 사진을 그대로 쓰므로 새로 만들지 않습니다
+  ...BURGER_MENU.filter((m) => !m.photo).map((m) => ({ kiosk: "burger", id: m.id, name: m.name, desc: BURGER_EN[m.id] })),
   ...SET_DRINKS.filter((d) => !BURGER_MENU.some((m) => m.id === d.id)).map((d) => ({ kiosk: "burger", id: d.id, name: d.name, desc: BURGER_EN[d.id] })),
   ...CAFE_MENU.map((m) => ({ kiosk: "cafe", id: m.id, name: m.name, desc: `${m.en}${m.dessert ? "" : m.opts.temp === "ice" ? ", iced, in a clear plastic cup" : ", iced, in a clear plastic cup with ice"}` })),
 ]

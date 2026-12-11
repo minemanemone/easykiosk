@@ -9,124 +9,42 @@
   <link rel="stylesheet" href="../shared/device.css" />
 </head>
 <body>
-  <!-- 일반 키오스크: 보조 도구(확장 프로그램)를 위한 장치는 일부러 넣지 않습니다. -->
-  <div class="kiosk">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-mark">🍔</span>
-        <span class="brand-name">든든버거</span>
-      </div>
-      <button class="btn-home" data-action="go-home">처음으로</button>
+  <!--
+    시연용 키오스크 1 — 햄버거 가게 무인주문기.
+    실제 프랜차이즈 매장 기계의 "흐름"을 본떴습니다 (상호·상표는 쓰지 않습니다).
+      시작(광고 + 매장/포장 + 언어) → 쿠폰 광고 창(확인 카운트다운) → 메뉴(5단계 진행바 + 60초 타이머)
+      → 선택사항 전체 화면(빵 업그레이드·세트·세트 디저트·세트 드링크·토핑, 대부분 '필수 선택')
+      → 주문 확인(수량·삭제) → 할인/포인트 적립/현금/신용카드 → 카드 삽입 대기 → 완료(주문번호·영수증)
+    보조 도구(확장 프로그램)를 위한 장치는 일부러 넣지 않습니다.
+  -->
+  <div class="kiosk" id="kiosk">
+    <header class="homebar" id="homebar">
+      <div class="hb-home tap" data-act="home"><span>⌂</span>처음으로</div>
+      <div class="hb-store">든든버거</div>
     </header>
 
-    <ol class="steps" id="steps">
-      <li data-step="1"><span class="num">1</span>장소</li>
-      <li data-step="2"><span class="num">2</span>메뉴</li>
-      <li data-step="3"><span class="num">3</span>확인</li>
-      <li data-step="4"><span class="num">4</span>결제</li>
-    </ol>
-
-    <main class="screens">
-      <!-- 1. 시작: 매장/포장 선택 -->
-      <section id="screen-home" class="screen">
-        <div class="promo">
-          <div class="promo-text">
-            <span class="promo-badge">BEST</span>
-            <p class="promo-title">든든한 한 끼<br />불고기버거 세트</p>
-            <p class="promo-sub">감자튀김 + 음료까지 7,000원</p>
-          </div>
-          <img class="promo-img" src="img/bulgogi.webp" alt="" />
-        </div>
-        <h1 class="hero-title">어디에서 드시겠어요?</h1>
-        <div class="place-row">
-          <button class="place-card" data-action="order-type" data-arg="매장">
-            <span class="place-icon">🍽️</span>
-            <span class="place-title">매장에서 먹기</span>
-            <span class="place-sub">여기 자리에서 드세요</span>
-          </button>
-          <button class="place-card" data-action="order-type" data-arg="포장">
-            <span class="place-icon">🛍️</span>
-            <span class="place-title">포장하기</span>
-            <span class="place-sub">봉투에 담아 드려요</span>
-          </button>
-        </div>
-        <div class="lang-row">
-          <button class="lang selected" data-action="lang" data-arg="ko">한국어</button>
-          <button class="lang" data-action="lang" data-arg="en">English</button>
-          <button class="lang" data-action="lang" data-arg="zh">中文</button>
-          <button class="lang" data-action="lang" data-arg="ja">日本語</button>
-        </div>
-        <div class="assist-row">
-          <button class="assist" data-action="big-text"><span>🔍</span>큰 글씨</button>
-          <button class="assist" data-action="low-screen"><span>♿</span>낮은 화면</button>
-          <button class="assist" data-action="call-staff"><span>🛎️</span>직원 호출</button>
-        </div>
-      </section>
-
-      <!-- 2. 메뉴 선택 -->
-      <section id="screen-menu" class="screen">
-        <div class="promo-strip">
-          <img src="img/shrimp.webp" alt="" />
-          <p><b>신메뉴 새우버거</b> 출시!<br /><small>통새우가 통째로 들어갔어요</small></p>
-        </div>
-        <nav class="tabs" id="category-tabs"></nav>
-        <div class="menu-grid" id="menu-grid"></div>
-      </section>
-
-      <!-- 3. 장바구니 -->
-      <section id="screen-cart" class="screen">
-        <h2 class="screen-title">주문하신 메뉴를 확인해 주세요</h2>
-        <ul class="cart-list" id="cart-list"></ul>
-        <div class="summary">
-          <span>합계</span>
-          <strong id="cart-total"></strong>
-        </div>
-      </section>
-
-      <!-- 4. 결제 -->
-      <section id="screen-payment" class="screen">
-        <h2 class="screen-title">어떻게 결제하시겠어요?</h2>
-        <div class="summary summary-big">
-          <span>결제할 금액</span>
-          <strong id="pay-total"></strong>
-        </div>
-        <div class="pay-list" id="pay-methods"></div>
-        <div class="paying" id="paying" hidden>
-          <div class="paying-box">
-            <div class="paying-icon" id="paying-icon">💳</div>
-            <p id="paying-text">카드를 아래 투입구에 꽂아 주세요</p>
-            <div class="paying-arrow">⬇</div>
-            <p class="paying-sub">결제가 끝날 때까지 잠시만 기다려 주세요</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- 5. 완료 -->
-      <section id="screen-done" class="screen">
-        <div class="done-wrap">
-          <div class="done-check">✓</div>
-          <h1 class="hero-title">주문이 완료되었습니다</h1>
-          <div class="ticket">
-            <span class="ticket-label">주문 번호</span>
-            <span class="ticket-no" id="order-no"></span>
-          </div>
-          <p class="done-hint">번호가 불리면 카운터에서 받아 가세요.<br />영수증은 아래에서 받아 주세요.</p>
-          <p class="done-hint small">잠시 후 처음 화면으로 돌아갑니다</p>
-        </div>
-      </section>
-    </main>
-
-    <!-- 화면 아래 고정 영역 (화면마다 버튼이 바뀝니다) -->
-    <footer class="dock" id="dock"></footer>
-
-    <!-- 선택사항(단품/세트, 음료, 수량) 창 -->
-    <div class="modal" id="option-modal" hidden>
-      <div class="sheet" id="option-box"></div>
+    <div class="railbar" id="railbar">
+      <ol class="steps" id="steps"></ol>
+      <div class="timer" id="timer"></div>
+      <div class="langs" id="langs"></div>
     </div>
 
-    <div class="toast" id="toast" hidden></div>
-  </div>
+    <main class="screen" id="screen"></main>
 
+    <div class="sheet-wrap" id="sheet" hidden></div>
+    <div class="modal-wrap" id="modal" hidden></div>
+    <div class="toast" id="toast" hidden></div>
+
+    <!-- 어느 화면에서나 아래에 붙어 있는 보조 기능 막대 (실제 기계와 같게) -->
+    <footer class="dock">
+      <div class="dk tap" data-act="back"><span>◁</span>이전</div>
+      <div class="dk tap" data-act="staff"><span>🔔</span>직원호출</div>
+      <div class="dk tap" data-act="zoom"><span>⤢</span>화면확대</div>
+      <div class="dk tap" data-act="low"><span>⤓</span>낮은화면</div>
+      <div class="dk tap" data-act="contrast"><span>◑</span>고대비</div>
+      <div class="dk tap" data-act="voice"><span>🔊</span>음성안내</div>
+    </footer>
+  </div>
   <script src="../shared/device.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>

@@ -2,7 +2,14 @@
 // overlay.js 가 이 그림을 가져다 씁니다. 디자인을 고칠 때는 이 파일만 보면 됩니다.
 // 미리보기: 서버를 켜고 http://localhost:3000/dev/character.html
 //
-// 생김새: 큰 머리의 검은 고양이, 아주 큰 크림색 눈, 민트색 귀 안쪽·스카프, 두꺼운 외곽선
+// 생김새: 둥글둥글한 3D(점토 피규어) 느낌의 검은 고양이. 큰 머리, 아주 큰 크림색 눈, 민트색 귀 안쪽·스카프
+//
+// 입체로 보이게 만드는 재료 — 각진 면이 아니라 '부드러운 그라데이션'입니다. 고칠 때 이 다섯 개를 기억하세요.
+//   1. defs 의 radialGradient: 빛을 왼쪽 위에서 받는 구. 밝은 쪽(왼위) -> 어두운 쪽(오른아래).
+//   2. 하이라이트(.spec): 흰 타원. 반짝이는 점 하나 + 넓게 퍼진 광택 하나.
+//   3. 림라이트(.rim): 어두운 쪽 테두리를 따라 흐릿한 밝은 선. 뒤쪽 빛을 받은 느낌.
+//   4. 접촉 그림자(.ao): 머리와 몸이 닿는 곳, 바닥에 깔리는 흐린 검정 타원. 떠 있지 않게 붙여줍니다.
+//   5. 주둥이·볼은 '흐린 경계의 밝은 타원'으로 부풀립니다. 선을 그으면 스티커처럼 평평해집니다.
 //
 // 부품(class)            움직임
 //   .tail               꼬리 살랑 (항상)
@@ -19,80 +26,170 @@
   const EK = (globalThis.EK ??= {});
 
   const C = {
-    fur: "#1c1819", // 검은 털
-    gloss: "#3d3438", // 털의 윤기
-    line: "#3b2c26", // 외곽선 (털보다 살짝 밝아서 겹친 부분이 보임)
-    eye: "#f4efd3", // 크림색 눈
-    pupil: "#120f10",
-    mint: "#a6dfb1", // 귀 안쪽
-    scarf: "#3fb596",
-    scarfDark: "#2c937a",
+    furLit: "#6c6480", // 빛을 받는 쪽 털
+    furMid: "#403a4c",
+    furDark: "#201c28", // 그늘 쪽 털
+    rim: "#9a92b4", // 뒤쪽 빛
+    line: "#15121a", // 실루엣 외곽선
+    eyeLit: "#fffdf1", // 크림색 눈 (빛 받는 쪽)
+    eyeMid: "#f1ead0",
+    eyeDark: "#cdc49d",
+    pupil: "#171320",
+    nose: "#ff9aa6",
+    mintLit: "#c2ecca", // 귀 안쪽
+    mintDark: "#6fb183",
+    scarfLit: "#5bd3b2",
+    scarfMid: "#35a98b",
+    scarfDark: "#20796a",
     blush: "#ff8fa3",
   };
-  const L = `stroke="${C.line}" stroke-width="3" stroke-linejoin="round"`;
+  const L = `stroke="${C.line}" stroke-width="2.6" stroke-linejoin="round"`;
 
+  // 그라데이션 id 는 페이지의 다른 svg 와 겹치지 않게 ek- 로 시작합니다.
   const svg = `
   <svg class="cat-svg" viewBox="0 0 140 150" aria-hidden="true">
-    <ellipse cx="70" cy="147" rx="40" ry="3.5" fill="#000" opacity=".14"/>
+    <defs>
+      <radialGradient id="ek-fur" cx="30%" cy="20%" r="92%">
+        <stop offset="0%" stop-color="${C.furLit}"/>
+        <stop offset="45%" stop-color="${C.furMid}"/>
+        <stop offset="100%" stop-color="${C.furDark}"/>
+      </radialGradient>
+      <radialGradient id="ek-fur-b" cx="34%" cy="12%" r="98%">
+        <stop offset="0%" stop-color="${C.furLit}"/>
+        <stop offset="50%" stop-color="${C.furMid}"/>
+        <stop offset="100%" stop-color="${C.furDark}"/>
+      </radialGradient>
+      <linearGradient id="ek-limb" x1="0%" y1="0%" x2="100%" y2="60%">
+        <stop offset="0%" stop-color="${C.furMid}"/>
+        <stop offset="100%" stop-color="${C.furDark}"/>
+      </linearGradient>
+      <radialGradient id="ek-eye" cx="34%" cy="26%" r="86%">
+        <stop offset="0%" stop-color="${C.eyeLit}"/>
+        <stop offset="55%" stop-color="${C.eyeMid}"/>
+        <stop offset="100%" stop-color="${C.eyeDark}"/>
+      </radialGradient>
+      <radialGradient id="ek-pupil" cx="38%" cy="28%" r="90%">
+        <stop offset="0%" stop-color="#3a3350"/>
+        <stop offset="60%" stop-color="${C.pupil}"/>
+        <stop offset="100%" stop-color="#0b0910"/>
+      </radialGradient>
+      <radialGradient id="ek-mint" cx="35%" cy="25%" r="90%">
+        <stop offset="0%" stop-color="${C.mintLit}"/>
+        <stop offset="100%" stop-color="${C.mintDark}"/>
+      </radialGradient>
+      <linearGradient id="ek-scarf" x1="10%" y1="0%" x2="90%" y2="100%">
+        <stop offset="0%" stop-color="${C.scarfLit}"/>
+        <stop offset="55%" stop-color="${C.scarfMid}"/>
+        <stop offset="100%" stop-color="${C.scarfDark}"/>
+      </linearGradient>
+      <linearGradient id="ek-tail" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="${C.furDark}"/>
+        <stop offset="55%" stop-color="${C.furMid}"/>
+        <stop offset="100%" stop-color="${C.furLit}"/>
+      </linearGradient>
+      <filter id="ek-soft" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="3"/>
+      </filter>
+      <filter id="ek-soft2" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="1.6"/>
+      </filter>
+    </defs>
+
+    <ellipse class="ao" cx="76" cy="147" rx="38" ry="4" fill="#000" opacity=".22" filter="url(#ek-soft)"/>
 
     <g class="tail">
-      <path d="M92 134 C121 140 134 121 129 101 C127 91 119 87 114 92" fill="none" stroke="${C.line}" stroke-width="13" stroke-linecap="round"/>
-      <path d="M92 134 C121 140 134 121 129 101 C127 91 119 87 114 92" fill="none" stroke="${C.fur}" stroke-width="8" stroke-linecap="round"/>
+      <path d="M92 134 C121 140 134 121 129 101 C127 91 119 87 114 92" fill="none" stroke="${C.line}"
+        stroke-width="15" stroke-linecap="round"/>
+      <path d="M92 134 C121 140 134 121 129 101 C127 91 119 87 114 92" fill="none" stroke="url(#ek-tail)"
+        stroke-width="11" stroke-linecap="round"/>
+      <path class="rim" d="M100 137 C122 137 132 119 128 102" fill="none" stroke="${C.rim}" stroke-width="2.4"
+        stroke-linecap="round" opacity=".5" filter="url(#ek-soft2)"/>
     </g>
 
     <g class="torso">
-      <ellipse cx="70" cy="120" rx="32" ry="25" fill="${C.fur}" ${L}/>
-      <rect x="71" y="118" width="17" height="27" rx="8.5" fill="${C.fur}" ${L}/>
-      <g class="paw-l"><rect x="52" y="118" width="17" height="27" rx="8.5" fill="${C.fur}" ${L}/></g>
+      <ellipse cx="70" cy="120" rx="32" ry="25" fill="url(#ek-fur-b)" ${L}/>
+      <path class="rim" d="M96 106 q8 16 -4 29" fill="none" stroke="${C.rim}" stroke-width="2.6"
+        stroke-linecap="round" opacity=".45" filter="url(#ek-soft2)"/>
+      <ellipse class="spec" cx="57" cy="105" rx="13" ry="6" fill="#fff" opacity=".14" filter="url(#ek-soft)"
+        transform="rotate(-18 57 105)"/>
 
-      <path d="M46 94 Q70 107 94 94 L93 102 Q70 116 47 102 Z" fill="${C.scarf}" ${L}/>
-      <path d="M63 106 L77 106 L70 121 Z" fill="${C.scarfDark}" ${L}/>
+      <rect x="71" y="118" width="17" height="27" rx="8.5" fill="url(#ek-limb)" ${L}/>
+      <g class="paw-l"><rect x="52" y="118" width="17" height="27" rx="8.5" fill="url(#ek-limb)" ${L}/></g>
+
+      <!-- 머리가 몸통에 드리우는 그림자 -->
+      <ellipse class="ao" cx="70" cy="100" rx="27" ry="9" fill="#000" opacity=".4" filter="url(#ek-soft)"/>
+
+      <path d="M46 94 Q70 107 94 94 L93 102 Q70 116 47 102 Z" fill="url(#ek-scarf)" ${L}/>
+      <path d="M63 106 Q70 110 77 106 L70 122 Z" fill="${C.scarfDark}" ${L}/>
 
       <g class="head">
         <g ${L}>
-          <path d="M33 36 L36 2 L64 20 Z" fill="${C.fur}"/>
-          <path d="M41 29 L42 12 L56 21 Z" fill="${C.mint}" stroke="none"/>
-          <path d="M107 36 L104 2 L76 20 Z" fill="${C.fur}"/>
-          <path d="M99 29 L98 12 L84 21 Z" fill="${C.mint}" stroke="none"/>
+          <path d="M33 36 Q33 2 36 2 Q40 2 64 20 Q48 28 33 36 Z" fill="url(#ek-fur)"/>
+          <path d="M41 29 Q41 12 43 12 Q46 13 56 21 Q48 25 41 29 Z" fill="url(#ek-mint)" stroke="none"/>
+          <path d="M107 36 Q107 2 104 2 Q100 2 76 20 Q92 28 107 36 Z" fill="${C.furMid}"/>
+          <path d="M99 29 Q99 12 97 12 Q94 13 84 21 Q92 25 99 29 Z" fill="${C.mintDark}" stroke="none"/>
         </g>
-        <ellipse cx="70" cy="58" rx="47" ry="40" fill="${C.fur}" ${L}/>
-        <path d="M37 33 q11 -13 28 -14" fill="none" stroke="${C.gloss}" stroke-width="4" stroke-linecap="round"/>
 
-        <ellipse cx="32" cy="82" rx="6.5" ry="3.8" fill="${C.blush}" opacity=".55"/>
-        <ellipse cx="108" cy="82" rx="6.5" ry="3.8" fill="${C.blush}" opacity=".55"/>
+        <ellipse cx="70" cy="58" rx="47" ry="42" fill="url(#ek-fur)" ${L}/>
+        <!-- 어두운 쪽 테두리를 따라 흐르는 뒤쪽 빛 -->
+        <path class="rim" d="M112 38 q10 24 -8 48 q-12 15 -30 17" fill="none" stroke="${C.rim}" stroke-width="3"
+          stroke-linecap="round" opacity=".55" filter="url(#ek-soft2)"/>
+        <!-- 광택: 넓게 퍼진 것 + 또렷한 점 -->
+        <ellipse class="spec" cx="44" cy="28" rx="19" ry="11" fill="#fff" opacity=".17" filter="url(#ek-soft)"
+          transform="rotate(-26 44 28)"/>
+        <ellipse class="spec" cx="40" cy="24" rx="7" ry="4" fill="#fff" opacity=".3" filter="url(#ek-soft2)"
+          transform="rotate(-26 40 24)"/>
+
+        <ellipse cx="32" cy="80" rx="7" ry="4.2" fill="${C.blush}" opacity=".4" filter="url(#ek-soft2)"/>
+        <ellipse cx="108" cy="80" rx="7" ry="4.2" fill="${C.blush}" opacity=".3" filter="url(#ek-soft2)"/>
 
         <g class="eyes-open">
           <g class="eye">
-            <circle cx="50" cy="60" r="20.5" fill="${C.eye}" ${L}/>
+            <circle cx="50" cy="60" r="20.5" fill="url(#ek-eye)" ${L}/>
+            <path d="M33 50 q17 -12 34 0" fill="none" stroke="#b9ae85" stroke-width="4" stroke-linecap="round"
+              opacity=".45" filter="url(#ek-soft2)"/>
             <g class="pupils">
-              <ellipse class="pupil" cx="50" cy="60" rx="12" ry="15" fill="${C.pupil}"/>
-              <circle cx="54.5" cy="53" r="3.2" fill="#fff" opacity=".9"/>
+              <ellipse class="pupil" cx="50" cy="60" rx="12" ry="15" fill="url(#ek-pupil)"/>
+              <ellipse cx="54.5" cy="52.5" rx="3.6" ry="3" fill="#fff" opacity=".92"
+                transform="rotate(-20 54.5 52.5)"/>
+              <circle cx="45" cy="66" r="2" fill="#fff" opacity=".35"/>
             </g>
           </g>
           <g class="eye">
-            <circle cx="90" cy="60" r="20.5" fill="${C.eye}" ${L}/>
+            <circle cx="90" cy="60" r="20.5" fill="url(#ek-eye)" ${L}/>
+            <path d="M73 50 q17 -12 34 0" fill="none" stroke="#b9ae85" stroke-width="4" stroke-linecap="round"
+              opacity=".45" filter="url(#ek-soft2)"/>
             <g class="pupils">
-              <ellipse class="pupil" cx="90" cy="60" rx="12" ry="15" fill="${C.pupil}"/>
-              <circle cx="94.5" cy="53" r="3.2" fill="#fff" opacity=".9"/>
+              <ellipse class="pupil" cx="90" cy="60" rx="12" ry="15" fill="url(#ek-pupil)"/>
+              <ellipse cx="94.5" cy="52.5" rx="3.6" ry="3" fill="#fff" opacity=".92"
+                transform="rotate(-20 94.5 52.5)"/>
+              <circle cx="85" cy="66" r="2" fill="#fff" opacity=".35"/>
             </g>
           </g>
         </g>
-        <g class="eyes-happy" fill="none" stroke="${C.eye}" stroke-width="6" stroke-linecap="round">
+        <g class="eyes-happy" fill="none" stroke="${C.eyeMid}" stroke-width="6" stroke-linecap="round">
           <path d="M36 64 q14 -16 28 0"/><path d="M76 64 q14 -16 28 0"/>
         </g>
-        <g class="brows" stroke="${C.eye}" stroke-width="3.5" stroke-linecap="round">
+        <g class="brows" stroke="${C.eyeMid}" stroke-width="3.5" stroke-linecap="round">
           <path d="M37 35 l14 -5"/><path d="M103 35 l-14 -5"/>
         </g>
 
-        <path class="mouth-closed" d="M64 86 q3 3 6 0 q3 3 6 0" fill="none" stroke="#5a4740" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- 주둥이: 선 없이 흐린 밝은 타원으로 앞으로 부풀립니다 -->
+        <ellipse class="spec" cx="70" cy="82" rx="20" ry="13" fill="${C.furLit}" opacity=".5" filter="url(#ek-soft)"/>
+        <ellipse class="spec" cx="66" cy="78" rx="9" ry="5" fill="#fff" opacity=".12" filter="url(#ek-soft)"/>
+        <path d="M63 77 Q70 75 77 77 Q70 85 63 77 Z" fill="${C.nose}" stroke="${C.line}" stroke-width="1.6"
+          stroke-linejoin="round"/>
+
+        <path class="mouth-closed" d="M64 86 q3 3 6 0 q3 3 6 0" fill="none" stroke="#efe4c9" stroke-width="2.4"
+          stroke-linecap="round"/>
         <g class="mouth-open">
-          <ellipse cx="70" cy="88" rx="6.5" ry="6" fill="#b5424d" stroke="${C.line}" stroke-width="2"/>
-          <ellipse cx="70" cy="91.5" rx="4" ry="2.4" fill="#ff9aa6"/>
+          <ellipse cx="70" cy="88" rx="6.8" ry="6.2" fill="#b5424d" stroke="${C.line}" stroke-width="2"/>
+          <ellipse cx="70" cy="91.5" rx="4" ry="2.4" fill="${C.nose}"/>
         </g>
       </g>
     </g>
 
-    <g class="sound" fill="none" stroke="${C.scarf}" stroke-width="3.4" stroke-linecap="round">
+    <g class="sound" fill="none" stroke="${C.scarfMid}" stroke-width="3.4" stroke-linecap="round">
       <path d="M121 32 q6 7 0 14"/><path d="M128 26 q11 13 0 26"/>
     </g>
     <g class="thought" fill="#fff" stroke="${C.line}" stroke-width="1.5">
@@ -110,7 +207,7 @@
     .cat:active { transform: scale(0.94); }
     .cat-svg { width: 100%; height: 100%; display: block; overflow: visible; }
     .tag { position: absolute; left: 50%; bottom: -22px; transform: translateX(-50%);
-      background: ${C.scarf}; color: #fff; font-family: inherit; font-size: 13px; font-weight: 800; line-height: 1;
+      background: ${C.scarfMid}; color: #fff; font-family: inherit; font-size: 13px; font-weight: 800; line-height: 1;
       padding: 4px 10px; border-radius: 999px; border: 2px solid #fff; white-space: nowrap;
       box-shadow: 0 2px 6px rgb(0 0 0 / 0.15); }
 

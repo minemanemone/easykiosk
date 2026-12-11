@@ -34,7 +34,7 @@
    1. Chrome 주소창에 `chrome://extensions`를 입력합니다.
    2. 오른쪽 위 **개발자 모드**를 켭니다.
    3. **압축해제된 확장 프로그램을 로드합니다**를 누르고, 이 저장소의 `extension` 폴더를 선택합니다.
-6. http://localhost:3000/burger/ (쉬운 키오스크) 또는 http://localhost:3000/cafe/ (어려운 키오스크)를 열고 마이크 권한을 허용한 뒤, 화면을 한 번 터치하고 **"도와줘"**라고 말해 보세요.
+6. http://localhost:3000/ 에서 키오스크를 하나 열고 (burger/ 햄버거 주문, cafe/ 어려운 주문, gov/ 무인민원발급기, hospital/ 병원 접수, cinema/ 영화 예매) 마이크 권한을 허용한 뒤, 화면을 한 번 터치하고 **"도와줘"**라고 말해 보세요.
 
 ### 개발 팁
 
@@ -61,7 +61,8 @@ extension/   ★ 보조 도구 (크롬 확장 프로그램)
   content/assistant.js       전체 흐름, 막힘 감지, 대신 누르기
   background.js              AI 요청을 서버로 중계
 server/      AI 중계 서버 (OpenAI 키 보관) + 키오스크 페이지 제공
-kiosks/      시연용 키오스크 (AI 코드 없음) — burger/ (쉬운 키오스크), cafe/ (실제 매장처럼 어려운 키오스크)
+kiosks/      시연용 키오스크 (AI 코드 없음) — burger/ (실제 프랜차이즈 같은 주문기), cafe/ (어려운 키오스크),
+             gov/ (무인민원발급기), hospital/ (병원 접수기), cinema/ (영화관 발권기)
 docs/        설계 문서
 ```
 

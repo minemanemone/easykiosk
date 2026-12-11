@@ -29,15 +29,34 @@
 
     /* 말풍선: 흰 바탕 + 민트 테두리 (검은 고양이와 대비, 어르신이 읽기 쉬운 검은 글씨) */
     .bubble { position: relative; box-sizing: border-box; width: min(560px, calc(100vw - 150px));
-      background: #fff; color: #1e1a16; border: 3px solid #3fb596; border-radius: 20px; padding: 12px 18px;
+      background: #fff; color: #1e1a16; border: 3px solid #3fb596; border-radius: 20px; padding: 12px 36px 12px 18px;
       box-shadow: 0 8px 24px rgb(0 0 0 / 0.22); }
     .bubble::before, .bubble::after { content: ""; position: absolute; top: 50%; transform: translateY(-50%);
       border: solid transparent; border-left: 0; }
     .bubble::before { left: -13px; border-width: 11px 13px 11px 0; border-right-color: #3fb596; }
     .bubble::after { left: -8px; border-width: 8px 9px 8px 0; border-right-color: #fff; }
-    .bubble.compact { width: auto; max-width: min(420px, calc(100vw - 150px)); padding: 8px 14px; }
+    .bubble.compact { width: auto; max-width: min(420px, calc(100vw - 150px)); padding: 8px 36px 8px 14px; }
     .bubble.compact .ai, .bubble.compact .user { display: none; }
-    .status { font-size: 15px; color: #2c937a; font-weight: 800; }
+    .status { font-size: 17px; color: #2c937a; font-weight: 800; }
+    /* 지금 이지가 무엇을 하는 중인지: 고양이 뒤 색 고리 + 상태 글씨 앞 점 (글자를 못 읽어도 색·움직임으로 알 수 있게) */
+    .status::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+      background: #9aa0a6; margin-right: 6px; vertical-align: 1px; }
+    .cat::before { content: ""; position: absolute; left: 50%; top: 54%; width: 104px; height: 104px;
+      margin: -52px 0 0 -52px; border-radius: 50%; border: 5px solid transparent; z-index: -1;
+      opacity: 0; transition: opacity 0.2s, transform 0.12s; }
+    .buddy.st-listening .cat::before { opacity: 1; border-color: #2563eb; box-shadow: 0 0 0 6px rgb(37 99 235 / 0.18);
+      transform: scale(calc(1 + var(--mouth, 0) * 0.35)); } /* 목소리가 클수록 고리가 커짐 */
+    .buddy.st-listening .status { color: #2563eb; }
+    .buddy.st-listening .status::before { background: #2563eb; animation: ek-dot 1s ease-in-out infinite; }
+    .buddy.st-thinking .cat::before { opacity: 1; border-color: #f59e0b; border-top-color: transparent;
+      animation: ek-spin 0.9s linear infinite; }
+    .buddy.st-thinking .status { color: #b45309; }
+    .buddy.st-thinking .status::before { background: #f59e0b; }
+    .buddy.st-speaking .cat::before { opacity: 1; border-color: #3fb596; animation: ek-ring 1.3s ease-out infinite; }
+    .buddy.st-speaking .status::before { background: #3fb596; }
+    @keyframes ek-dot { 50% { opacity: 0.2; } }
+    @keyframes ek-spin { to { transform: rotate(360deg); } }
+    @keyframes ek-ring { 0% { box-shadow: 0 0 0 0 rgb(63 181 150 / 0.45); } 100% { box-shadow: 0 0 0 18px rgb(63 181 150 / 0); } }
     .user { font-size: 15px; color: #6b645a; margin-top: 2px; }
     .user:empty { display: none; }
     .ai { font-size: 23px; font-weight: 800; line-height: 1.45; margin-top: 4px; }
@@ -47,14 +66,31 @@
       background: #eaf7f2; border-radius: 10px; padding: 5px 10px; }
     .goal.show { display: block; }
     .goal b { color: #2c937a; }
-    /* 🛡️ 꼼수 경고 표시 */
+    /* 말풍선 위 안내 배지 */
     .alert { display: none; width: fit-content; margin-bottom: 6px; font-size: 14px; font-weight: 900;
       color: #fff; border-radius: 999px; padding: 4px 12px; }
     .alert.show { display: block; }
-    .alert.upsell, .alert.membership { background: #e5484d; }
+    .alert.upsell, .alert.membership { background: #2c937a; }
     .alert.timeout { background: #f59e0b; color: #1e1a16; }
     .alert.price_check { background: #2563eb; }
+    .alert.mismatch { background: #e5484d; }
     .bubble.compact .alert { display: none; }
+    /* ⚙️ 설정 — 어르신마다 보기·듣기 편한 정도가 달라서 직접 고르게 */
+    .gear { position: absolute; top: 6px; right: 8px; pointer-events: auto; background: none; border: 0;
+      font-size: 18px; line-height: 1; padding: 2px; cursor: pointer; opacity: 0.45; }
+    .gear:hover { opacity: 1; }
+    .settings { display: none; margin-top: 8px; border-top: 2px dashed #ddd6ca; padding-top: 4px; }
+    .settings.show { display: block; }
+    .settings button { pointer-events: auto; display: flex; justify-content: space-between; align-items: center;
+      width: 100%; font: inherit; font-size: 17px; font-weight: 700; color: #1e1a16; background: #f6f3ee;
+      border: 0; border-radius: 10px; padding: 9px 12px; margin-top: 6px; cursor: pointer; }
+    .settings button b { color: #9aa0a6; }
+    .settings button.on { background: #eaf7f2; }
+    .settings button.on b { color: #2c937a; }
+    /* 글자 크게 */
+    .bubble.big .ai { font-size: 30px; }
+    .bubble.big .status, .bubble.big .user, .bubble.big .goal, .bubble.big .alert { font-size: 18px; }
+
     .confirm { display: none; gap: 10px; margin-top: 10px; }
     .confirm.show { display: flex; }
     .confirm button { pointer-events: auto; flex: 1; font: inherit; font-size: 20px; font-weight: 800;
@@ -84,6 +120,22 @@
 
   let root, els, highlights = [], collapseTimer = null, raf = null;
 
+  // 손님이 고른 설정 (chrome.storage.sync 에 저장) — voice.js 가 말 속도를 여기서 읽습니다.
+  const SETTINGS = { caption: false, big: false, slow: false };
+  EK.settings = SETTINGS;
+  function applySettings() {
+    els.bubble.classList.toggle("big", SETTINGS.big);
+    for (const b of els.settings.querySelectorAll("button")) {
+      const on = SETTINGS[b.dataset.k];
+      b.classList.toggle("on", on);
+      b.querySelector("b").textContent = on ? "켜짐" : "꺼짐";
+    }
+    if (SETTINGS.caption) {
+      clearTimeout(collapseTimer);
+      els.bubble.classList.remove("compact");
+    }
+  }
+
   function init({ onCatClick }) {
     if (document.getElementById(HOST_ID)) return;
     const host = document.createElement("div");
@@ -100,26 +152,51 @@
             <span class="tag">이지</span>
           </button>
           <div class="bubble compact">
+            <button class="gear" title="설정">⚙️</button>
             <div class="alert"></div>
             <div class="status"></div>
             <div class="user"></div>
             <div class="ai"></div>
             <div class="confirm"><button class="yes">네, 눌러 주세요</button><button class="no">아니요</button></div>
             <div class="goal"></div>
+            <div class="settings">
+              <button data-k="caption">자막 항상 보이기 <b></b></button>
+              <button data-k="big">글자 크게 <b></b></button>
+              <button data-k="slow">천천히 말하기 <b></b></button>
+            </div>
           </div>
         </div>
       </div>`;
     const $ = (s) => root.querySelector(s);
     els = { hls: $(".hls"), buddy: $(".buddy"), cat: $(".cat"), bubble: $(".bubble"), status: $(".status"),
       user: $(".user"), ai: $(".ai"), confirm: $(".confirm"), yes: $(".yes"), no: $(".no"),
-      goal: $(".goal"), alert: $(".alert") };
+      goal: $(".goal"), alert: $(".alert"), gear: $(".gear"), settings: $(".settings") };
     els.cat.addEventListener("click", onCatClick);
+    els.gear.addEventListener("click", () => {
+      clearTimeout(collapseTimer); // 설정을 보는 동안에는 말풍선이 접히지 않게
+      els.bubble.classList.remove("compact");
+      els.settings.classList.toggle("show");
+    });
+    for (const b of els.settings.querySelectorAll("button")) {
+      b.addEventListener("click", () => {
+        SETTINGS[b.dataset.k] = !SETTINGS[b.dataset.k];
+        chrome.storage?.sync.set(SETTINGS).catch(() => {});
+        applySettings();
+      });
+    }
+    chrome.storage?.sync
+      .get(SETTINGS)
+      .then((saved) => (Object.assign(SETTINGS, saved), applySettings()))
+      .catch(() => {});
+    applySettings();
     setStatus("wake");
   }
 
   function setCat(state) {
     els.cat.classList.remove("idle", "listening", "thinking");
     els.cat.classList.add(state);
+    els.buddy.classList.remove("st-listening", "st-thinking");
+    if (state !== "idle") els.buddy.classList.add("st-" + state);
   }
 
   function setStatus(key) {
@@ -128,7 +205,10 @@
   }
 
   /** 말하는 동안 입 모양 켜기/끄기, 입 크기(0~1) */
-  const setSpeaking = (on) => els.cat.classList.toggle("speaking", on);
+  const setSpeaking = (on) => {
+    els.cat.classList.toggle("speaking", on);
+    els.buddy.classList.toggle("st-speaking", on);
+  };
   const setMouth = (level) => els.cat.style.setProperty("--mouth", level.toFixed(2));
 
   /** 막힘 감지로 먼저 말 걸 때: 깡충깡충 */
@@ -195,12 +275,13 @@
   }
 
   /** 말풍선에 안내 문장 표시. 일정 시간 뒤 작게 접힘. */
-  // 키오스크 꼼수를 짚어 줄 때 말풍선 위에 붙는 표시
+  // 알려 줄 것이 있을 때 말풍선 위에 붙는 표시
   const ALERT_LABEL = {
-    upsell: "🛡️ 광고예요 · 안 사셔도 돼요",
-    membership: "🛡️ 안 하셔도 주문할 수 있어요",
+    upsell: "➕ 추가 메뉴 안내",
+    membership: "⭐ 포인트 적립 안내",
     timeout: "⏰ 시간이 얼마 안 남았어요",
     price_check: "🧾 결제 전 주문 확인",
+    mismatch: "⚠️ 말씀하신 것과 달라요",
   };
   function say(text, { user, alert } = {}) {
     if (user !== undefined) els.user.textContent = user ? `“${user}”` : "";
@@ -218,6 +299,7 @@
   }
   function collapseLater(ms = 8000) {
     clearTimeout(collapseTimer);
+    if (SETTINGS.caption) return; // "자막 항상 보이기" 면 접지 않고 계속 보여 줌
     collapseTimer = setTimeout(() => {
       els.bubble.classList.add("compact");
       els.user.textContent = "";

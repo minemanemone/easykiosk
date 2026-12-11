@@ -58,7 +58,7 @@ app.post("/api/assist", async (req, res) => {
 
     const said = reply.should_speak ? `${reply.speech} [${reply.highlight}]` : "(조용히 있음)";
     const extra = [
-      reply.alert !== "none" && `꼼수 경고: ${reply.alert}`,
+      reply.alert !== "none" && `알림: ${reply.alert}`,
       reply.goal_update !== null && `목표: "${reply.goal_update}"`,
       reply.offer_click && `대신 누르기 제안: ${reply.offer_click}`,
     ].filter(Boolean);
@@ -117,7 +117,7 @@ app.get("/api/tts", async (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`이지키오스크 개발 서버: http://localhost:${PORT}  (${MOCK ? "MOCK 모드" : `모델 ${MODEL}, 음성 ${TTS_MODEL}`})`);
-  console.log(`  · 버거 키오스크: http://localhost:${PORT}/burger/`);
+  console.log(`  · 키오스크 목록: http://localhost:${PORT}/`);
   console.log(`  · 캐릭터 미리보기: http://localhost:${PORT}/dev/character.html`);
   if (!MOCK && process.env.OPENAI_API_KEY) {
     warmUp().catch((err) => console.warn("[tts] 자주 쓰는 말 미리 만들기 실패:", err.message));
