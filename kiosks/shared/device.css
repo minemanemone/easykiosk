@@ -32,7 +32,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; }
   margin: 0 !important; border-radius: 10px !important; box-shadow: 0 0 0 2px #050506 !important;
 }
 
-/* 아래 장치부: 카드 투입구 · 교통카드/삼성페이 단말 · 영수증 출력구 */
+/* 아래 장치부: 카드 투입구 · 교통카드/간편결제 단말 · 영수증 출력구 */
 .chin {
   position: absolute; left: var(--bezel); right: var(--bezel); bottom: 14px; height: calc(var(--chin) - 24px);
   display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; gap: 26px; align-items: center;

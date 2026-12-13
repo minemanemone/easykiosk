@@ -9,7 +9,7 @@ device.insertAdjacentHTML(
   "beforeend",
   `<div class="chin" aria-hidden="true">
     <div class="chin-part"><div class="slot card"></div>카드 투입구</div>
-    <div class="chin-part"><div class="nfc">))))</div>교통카드 · 삼성페이</div>
+    <div class="chin-part"><div class="nfc">))))</div>교통카드 · 간편결제</div>
     <div class="chin-part"><div class="slot receipt"></div>영수증</div>
   </div>`,
 );

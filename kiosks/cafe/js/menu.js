@@ -80,8 +80,8 @@ export const UPSELL_DISCOUNT = 500;
 
 export const PAY_METHODS = [
   { id: "card", name: "신용/체크카드", emoji: "💳" },
-  { id: "kakao", name: "카카오페이", emoji: "🟡" },
-  { id: "naver", name: "네이버페이", emoji: "🟢" },
+  { id: "qr", name: "QR 간편결제", emoji: "🟡" },
+  { id: "mobile", name: "모바일 상품권", emoji: "🟢" },
   { id: "coupon", name: "쿠폰/기프티콘", emoji: "🎟️" },
 ];
 
