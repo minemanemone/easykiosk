@@ -16,7 +16,7 @@
     .buddy { position: fixed; left: 12px; display: flex; align-items: center; gap: 12px;
       max-width: calc(100vw - 24px); transition: top 0.3s, bottom 0.3s; }
     .buddy.top { top: 12px; }
-    .buddy.bottom { bottom: 12px; }
+    .buddy.bottom { bottom: 34px; } /* 이름표가 화면 아래로 잘리지 않게 (이름표는 고양이보다 22px 아래까지 내려감) */
     /* 키오스크 옆에 빈 공간이 있으면: 그 공간에 고양이를 두고 말풍선은 고양이 아래로 (키오스크를 가리지 않음) */
     .buddy.side { left: var(--side-left, 16px); padding-top: 6px; top: var(--side-top, 16px) !important; bottom: auto !important; width: var(--side-w, 320px);
       flex-direction: column; align-items: flex-end; gap: 30px; } /* 고양이·말풍선을 키오스크 쪽(오른쪽)에 붙임, 이름표가 가리지 않게 간격 */

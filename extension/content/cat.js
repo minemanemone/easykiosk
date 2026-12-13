@@ -2,21 +2,31 @@
 // overlay.js 가 이 그림을 가져다 씁니다. 디자인을 고칠 때는 이 파일만 보면 됩니다.
 // 미리보기: 서버를 켜고 http://localhost:3000/dev/character.html
 //
-// 생김새: 둥글둥글한 3D(점토 피규어) 느낌의 검은 고양이. 큰 머리, 아주 큰 크림색 눈, 민트색 귀 안쪽·스카프
+// 생김새: 납작한(플랫) 2D 인형. 머리와 몸이 하나로 이어진 통통한 실루엣,
+//         작고 까만 점눈, 흰 가슴받이, 이마의 M 무늬(치즈냥).
 //
-// 입체로 보이게 만드는 재료 — 각진 면이 아니라 '부드러운 그라데이션'입니다. 고칠 때 이 다섯 개를 기억하세요.
-//   1. defs 의 radialGradient: 빛을 왼쪽 위에서 받는 구. 밝은 쪽(왼위) -> 어두운 쪽(오른아래).
-//   2. 하이라이트(.spec): 흰 타원. 반짝이는 점 하나 + 넓게 퍼진 광택 하나.
-//   3. 림라이트(.rim): 어두운 쪽 테두리를 따라 흐릿한 밝은 선. 뒤쪽 빛을 받은 느낌.
-//   4. 접촉 그림자(.ao): 머리와 몸이 닿는 곳, 바닥에 깔리는 흐린 검정 타원. 떠 있지 않게 붙여줍니다.
-//   5. 주둥이·볼은 '흐린 경계의 밝은 타원'으로 부풀립니다. 선을 그으면 스티커처럼 평평해집니다.
+// 중요한 구조 세 가지 ─────────────────────────────────────────
+//  1. 머리와 몸은 '한 개의 path'(BODY)입니다. 따로 그리면 목에 이음새 선이 생깁니다.
+//     그래서 고개를 갸웃하는 동작도 머리만 돌리지 않고 .lean 이 몸 전체를 기울입니다
+//     (기준점은 바닥 한가운데). 인형이 갸우뚱하는 느낌이라 이음새가 아예 생기지 않습니다.
+//  2. 눈은 작은 점입니다. 점눈은 눈동자를 굴려도 거의 안 보이므로, 표정은
+//     눈 모양(점 / 웃는눈 / 크기)과 입으로 냅니다. GAZE 값을 작게 둔 이유입니다.
+//  3. 비율: 가로 100 x 세로 127 정도를 유지하세요. 세로로 길어지면 귀엽지 않고
+//     어정쩡해 보입니다. 머리를 키우고 싶으면 엉덩이 폭도 같이 키워야 합니다.
+//
+// 플랫 스타일의 규칙 — 그라데이션·흐림(blur)·반짝이를 쓰지 않습니다.
+//   면은 한 가지 색으로 꽉 채우고, 입체감은 색 면을 겹쳐서만 냅니다 (흰 가슴받이, 어두운 뒷귀).
+//   눈에 흰 반짝이를 넣으면 번들거려서 어색해집니다. 넣지 마세요.
+//   키오스크 화면 위에 올라가므로 눈·윤곽선은 털색보다 확실히 어둡게 두세요.
+//   (.cat 의 흰색 drop-shadow 가 어떤 배경에서도 테두리를 만들어 줍니다)
 //
 // 부품(class)            움직임
 //   .tail               꼬리 살랑 (항상)
 //   .torso              숨쉬기 (항상)
-//   .head               평소 살짝 갸웃, 듣는 중 더 갸웃, 말할 때 끄덕
+//   .lean               갸웃·끄덕 — 몸 전체가 바닥을 축으로 기울어집니다
 //   .eye                눈 깜빡 (항상)
-//   .pupils             눈동자 방향 (--gx, --gy: -4 ~ 4)
+//   .pupils             눈동자 방향 (--gx, --gy: -2 ~ 2) — 점눈이라 아주 조금만
+//   .pupil              눈 크기 (걱정은 작게, 놀람은 크게)
 //   .mouth-open         말할 때 입 크기 (--mouth: 0 ~ 1)
 //   .paw-l              앞발 흔들기 (mood-wave)
 //
@@ -25,175 +35,138 @@
 (() => {
   const EK = (globalThis.EK ??= {});
 
-  const C = {
-    furLit: "#6c6480", // 빛을 받는 쪽 털
-    furMid: "#403a4c",
-    furDark: "#201c28", // 그늘 쪽 털
-    rim: "#9a92b4", // 뒤쪽 빛
-    line: "#15121a", // 실루엣 외곽선
-    eyeLit: "#fffdf1", // 크림색 눈 (빛 받는 쪽)
-    eyeMid: "#f1ead0",
-    eyeDark: "#cdc49d",
-    pupil: "#171320",
-    nose: "#ff9aa6",
-    mintLit: "#c2ecca", // 귀 안쪽
-    mintDark: "#6fb183",
-    scarfLit: "#5bd3b2",
-    scarfMid: "#35a98b",
-    scarfDark: "#20796a",
-    blush: "#ff8fa3",
-  };
-  const L = `stroke="${C.line}" stroke-width="2.6" stroke-linejoin="round"`;
+  // 털 색은 여기 한 줄만 바꾸면 됩니다 — "cheese"(치즈) 또는 "tuxedo"(턱시도)
+  const THEME = "cheese";
 
-  // 그라데이션 id 는 페이지의 다른 svg 와 겹치지 않게 ek- 로 시작합니다.
+  const THEMES = {
+    // 치즈: 주황 털 + 흰 가슴받이. 이마의 M 무늬와 꼬리 줄무늬가 치즈냥의 표식입니다
+    cheese: {
+      fur: "#f2ae63",
+      furShade: "#dc9449", // 뒷귀·줄무늬
+      belly: "#fffdff", // 가슴받이·주둥이·발
+      line: "#7c4a26", // 윤곽선
+      eye: "#3a2415", // 점눈
+      nose: "#ff8f8f",
+      pad: "#ffb3a7", // 발바닥
+      ear: "#ffc3b5", // 귀 안쪽
+      earShade: "#eda294",
+      blush: "#f58b74",
+      stripes: true,
+    },
+    // 턱시도: 까만 털 + 흰 가슴받이·발. 털이 어두우므로 점눈을 '크림색'으로 둡니다
+    // (까만 털에 까만 눈을 두면 눈이 사라집니다).
+    tuxedo: {
+      fur: "#36313f",
+      furShade: "#232029",
+      belly: "#fffdff",
+      line: "#17141d",
+      eye: "#f7f0dd",
+      nose: "#ff9aa6",
+      pad: "#ffc0cb",
+      ear: "#a8e6d3",
+      earShade: "#7cc9b2",
+      blush: "#e8798f",
+      stripes: false,
+    },
+  };
+  const C = { accent: "#2fae92", ...THEMES[THEME] }; // accent: 이름표·소리 표시 (공통)
+  const L = `stroke="${C.line}" stroke-width="2.4" stroke-linejoin="round"`;
+
+  // 머리와 몸을 한 번에 그리는 실루엣. 머리는 살짝 납작한 원, 허리에서 잘록, 엉덩이는 넓게.
+  const BODY = `M70 14
+    C99 14 120 34 120 58 C120 77 111 89 103 97
+    C111 105 114 113 114 121 C114 133 103 141 89 141
+    L51 141 C37 141 26 133 26 121 C26 113 29 105 37 97
+    C29 89 20 77 20 58 C20 34 41 14 70 14 Z`;
+
+  // 치즈냥 줄무늬. 턱시도일 때는 둘 다 그리지 않습니다.
+  const stripe = (d) =>
+    !C.stripes
+      ? ""
+      : `<g fill="none" stroke="${C.furShade}" stroke-width="3.4" stroke-linecap="round">${d}</g>`;
+  // 이마의 M 무늬 — 몸통 위에 그립니다
+  const browStripes = stripe(`<path d="M60 36 L57 23"/><path d="M70 34 L70 20"/><path d="M80 36 L83 23"/>`);
+  // 꼬리 고리 — 꼬리 그룹 안에 넣어야 몸통에 가려지는 뿌리 쪽에 줄무늬만 뜨지 않습니다
+  const tailStripes = stripe(`<path d="M116 122 l6 7"/><path d="M123 113 l9 -2"/>`);
+
   const svg = `
   <svg class="cat-svg" viewBox="0 0 140 150" aria-hidden="true">
-    <defs>
-      <radialGradient id="ek-fur" cx="30%" cy="20%" r="92%">
-        <stop offset="0%" stop-color="${C.furLit}"/>
-        <stop offset="45%" stop-color="${C.furMid}"/>
-        <stop offset="100%" stop-color="${C.furDark}"/>
-      </radialGradient>
-      <radialGradient id="ek-fur-b" cx="34%" cy="12%" r="98%">
-        <stop offset="0%" stop-color="${C.furLit}"/>
-        <stop offset="50%" stop-color="${C.furMid}"/>
-        <stop offset="100%" stop-color="${C.furDark}"/>
-      </radialGradient>
-      <linearGradient id="ek-limb" x1="0%" y1="0%" x2="100%" y2="60%">
-        <stop offset="0%" stop-color="${C.furMid}"/>
-        <stop offset="100%" stop-color="${C.furDark}"/>
-      </linearGradient>
-      <radialGradient id="ek-eye" cx="34%" cy="26%" r="86%">
-        <stop offset="0%" stop-color="${C.eyeLit}"/>
-        <stop offset="55%" stop-color="${C.eyeMid}"/>
-        <stop offset="100%" stop-color="${C.eyeDark}"/>
-      </radialGradient>
-      <radialGradient id="ek-pupil" cx="38%" cy="28%" r="90%">
-        <stop offset="0%" stop-color="#3a3350"/>
-        <stop offset="60%" stop-color="${C.pupil}"/>
-        <stop offset="100%" stop-color="#0b0910"/>
-      </radialGradient>
-      <radialGradient id="ek-mint" cx="35%" cy="25%" r="90%">
-        <stop offset="0%" stop-color="${C.mintLit}"/>
-        <stop offset="100%" stop-color="${C.mintDark}"/>
-      </radialGradient>
-      <linearGradient id="ek-scarf" x1="10%" y1="0%" x2="90%" y2="100%">
-        <stop offset="0%" stop-color="${C.scarfLit}"/>
-        <stop offset="55%" stop-color="${C.scarfMid}"/>
-        <stop offset="100%" stop-color="${C.scarfDark}"/>
-      </linearGradient>
-      <linearGradient id="ek-tail" x1="0%" y1="100%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="${C.furDark}"/>
-        <stop offset="55%" stop-color="${C.furMid}"/>
-        <stop offset="100%" stop-color="${C.furLit}"/>
-      </linearGradient>
-      <filter id="ek-soft" x="-60%" y="-60%" width="220%" height="220%">
-        <feGaussianBlur stdDeviation="3"/>
-      </filter>
-      <filter id="ek-soft2" x="-60%" y="-60%" width="220%" height="220%">
-        <feGaussianBlur stdDeviation="1.6"/>
-      </filter>
-    </defs>
-
-    <ellipse class="ao" cx="76" cy="147" rx="38" ry="4" fill="#000" opacity=".22" filter="url(#ek-soft)"/>
-
-    <g class="tail">
-      <path d="M92 134 C121 140 134 121 129 101 C127 91 119 87 114 92" fill="none" stroke="${C.line}"
-        stroke-width="15" stroke-linecap="round"/>
-      <path d="M92 134 C121 140 134 121 129 101 C127 91 119 87 114 92" fill="none" stroke="url(#ek-tail)"
-        stroke-width="11" stroke-linecap="round"/>
-      <path class="rim" d="M100 137 C122 137 132 119 128 102" fill="none" stroke="${C.rim}" stroke-width="2.4"
-        stroke-linecap="round" opacity=".5" filter="url(#ek-soft2)"/>
-    </g>
+    <ellipse class="ao" cx="70" cy="145" rx="40" ry="4" fill="${C.line}" opacity=".16"/>
 
     <g class="torso">
-      <ellipse cx="70" cy="120" rx="32" ry="25" fill="url(#ek-fur-b)" ${L}/>
-      <path class="rim" d="M96 106 q8 16 -4 29" fill="none" stroke="${C.rim}" stroke-width="2.6"
-        stroke-linecap="round" opacity=".45" filter="url(#ek-soft2)"/>
-      <ellipse class="spec" cx="57" cy="105" rx="13" ry="6" fill="#fff" opacity=".14" filter="url(#ek-soft)"
-        transform="rotate(-18 57 105)"/>
-
-      <rect x="71" y="118" width="17" height="27" rx="8.5" fill="url(#ek-limb)" ${L}/>
-      <g class="paw-l"><rect x="52" y="118" width="17" height="27" rx="8.5" fill="url(#ek-limb)" ${L}/></g>
-
-      <!-- 머리가 몸통에 드리우는 그림자 -->
-      <ellipse class="ao" cx="70" cy="100" rx="27" ry="9" fill="#000" opacity=".4" filter="url(#ek-soft)"/>
-
-      <path d="M46 94 Q70 107 94 94 L93 102 Q70 116 47 102 Z" fill="url(#ek-scarf)" ${L}/>
-      <path d="M63 106 Q70 110 77 106 L70 122 Z" fill="${C.scarfDark}" ${L}/>
-
-      <g class="head">
-        <g ${L}>
-          <path d="M33 36 Q33 2 36 2 Q40 2 64 20 Q48 28 33 36 Z" fill="url(#ek-fur)"/>
-          <path d="M41 29 Q41 12 43 12 Q46 13 56 21 Q48 25 41 29 Z" fill="url(#ek-mint)" stroke="none"/>
-          <path d="M107 36 Q107 2 104 2 Q100 2 76 20 Q92 28 107 36 Z" fill="${C.furMid}"/>
-          <path d="M99 29 Q99 12 97 12 Q94 13 84 21 Q92 25 99 29 Z" fill="${C.mintDark}" stroke="none"/>
+      <g class="lean">
+        <g class="tail">
+          <path d="M86 134 C116 138 130 120 126 102 C123 93 115 90 110 96" fill="none" stroke="${C.line}"
+            stroke-width="14" stroke-linecap="round"/>
+          <path d="M86 134 C116 138 130 120 126 102 C123 93 115 90 110 96" fill="none" stroke="${C.fur}"
+            stroke-width="9.6" stroke-linecap="round"/>
+          ${tailStripes}
         </g>
 
-        <ellipse cx="70" cy="58" rx="47" ry="42" fill="url(#ek-fur)" ${L}/>
-        <!-- 어두운 쪽 테두리를 따라 흐르는 뒤쪽 빛 -->
-        <path class="rim" d="M112 38 q10 24 -8 48 q-12 15 -30 17" fill="none" stroke="${C.rim}" stroke-width="3"
-          stroke-linecap="round" opacity=".55" filter="url(#ek-soft2)"/>
-        <!-- 광택: 넓게 퍼진 것 + 또렷한 점 -->
-        <ellipse class="spec" cx="44" cy="28" rx="19" ry="11" fill="#fff" opacity=".17" filter="url(#ek-soft)"
-          transform="rotate(-26 44 28)"/>
-        <ellipse class="spec" cx="40" cy="24" rx="7" ry="4" fill="#fff" opacity=".3" filter="url(#ek-soft2)"
-          transform="rotate(-26 40 24)"/>
+        <!-- 귀 (밑동은 곧 몸통이 덮습니다) -->
+        <g ${L}>
+          <path d="M23 50 C15 31 18 11 28 10 C38 9 54 21 63 33 Z" fill="${C.fur}"/>
+          <path d="M117 50 C125 31 122 11 112 10 C102 9 86 21 77 33 Z" fill="${C.furShade}"/>
+        </g>
+        <path d="M30 42 C26 28 27 17 32 17 C38 17 48 28 53 36 Z" fill="${C.ear}"/>
+        <path d="M110 42 C114 28 113 17 108 17 C102 17 92 28 87 36 Z" fill="${C.earShade}"/>
 
-        <ellipse cx="32" cy="80" rx="7" ry="4.2" fill="${C.blush}" opacity=".4" filter="url(#ek-soft2)"/>
-        <ellipse cx="108" cy="80" rx="7" ry="4.2" fill="${C.blush}" opacity=".3" filter="url(#ek-soft2)"/>
+        <!-- 머리+몸 한 덩어리 -->
+        <path d="${BODY}" fill="${C.fur}" ${L}/>
+
+        ${browStripes}
+
+        <!-- 짧은 앞발 (안쪽 끝은 가슴받이가 덮습니다) -->
+        <ellipse cx="103" cy="112" rx="7.5" ry="9.5" fill="${C.fur}" ${L}/>
+        <g class="paw-l"><ellipse cx="37" cy="112" rx="7.5" ry="9.5" fill="${C.fur}" ${L}/></g>
+
+        <!-- 흰 가슴받이 · 뒷발 -->
+        <ellipse cx="70" cy="117" rx="28" ry="22" fill="${C.belly}"/>
+        <g>
+          <ellipse cx="56" cy="137" rx="11.5" ry="7" fill="${C.belly}" ${L}/>
+          <ellipse cx="56" cy="138" rx="4.8" ry="2.7" fill="${C.pad}"/>
+        </g>
+        <g>
+          <ellipse cx="84" cy="137" rx="11.5" ry="7" fill="${C.belly}" ${L}/>
+          <ellipse cx="84" cy="138" rx="4.8" ry="2.7" fill="${C.pad}"/>
+        </g>
+
+        <!-- 얼굴 -->
+        <ellipse cx="29" cy="74" rx="8.5" ry="5" fill="${C.blush}"/>
+        <ellipse cx="111" cy="74" rx="8.5" ry="5" fill="${C.blush}"/>
 
         <g class="eyes-open">
           <g class="eye">
-            <circle cx="50" cy="60" r="20.5" fill="url(#ek-eye)" ${L}/>
-            <path d="M33 50 q17 -12 34 0" fill="none" stroke="#b9ae85" stroke-width="4" stroke-linecap="round"
-              opacity=".45" filter="url(#ek-soft2)"/>
-            <g class="pupils">
-              <ellipse class="pupil" cx="50" cy="60" rx="12" ry="15" fill="url(#ek-pupil)"/>
-              <ellipse cx="54.5" cy="52.5" rx="3.6" ry="3" fill="#fff" opacity=".92"
-                transform="rotate(-20 54.5 52.5)"/>
-              <circle cx="45" cy="66" r="2" fill="#fff" opacity=".35"/>
-            </g>
+            <g class="pupils"><ellipse class="pupil" cx="49" cy="60" rx="7" ry="8" fill="${C.eye}"/></g>
           </g>
           <g class="eye">
-            <circle cx="90" cy="60" r="20.5" fill="url(#ek-eye)" ${L}/>
-            <path d="M73 50 q17 -12 34 0" fill="none" stroke="#b9ae85" stroke-width="4" stroke-linecap="round"
-              opacity=".45" filter="url(#ek-soft2)"/>
-            <g class="pupils">
-              <ellipse class="pupil" cx="90" cy="60" rx="12" ry="15" fill="url(#ek-pupil)"/>
-              <ellipse cx="94.5" cy="52.5" rx="3.6" ry="3" fill="#fff" opacity=".92"
-                transform="rotate(-20 94.5 52.5)"/>
-              <circle cx="85" cy="66" r="2" fill="#fff" opacity=".35"/>
-            </g>
+            <g class="pupils"><ellipse class="pupil" cx="91" cy="60" rx="7" ry="8" fill="${C.eye}"/></g>
           </g>
         </g>
-        <g class="eyes-happy" fill="none" stroke="${C.eyeMid}" stroke-width="6" stroke-linecap="round">
-          <path d="M36 64 q14 -16 28 0"/><path d="M76 64 q14 -16 28 0"/>
+        <g class="eyes-happy" fill="none" stroke="${C.eye}" stroke-width="4.8" stroke-linecap="round">
+          <path d="M41 62 q8 -9 16 0"/><path d="M83 62 q8 -9 16 0"/>
         </g>
-        <g class="brows" stroke="${C.eyeMid}" stroke-width="3.5" stroke-linecap="round">
-          <path d="M37 35 l14 -5"/><path d="M103 35 l-14 -5"/>
+        <g class="brows" stroke="${C.eye}" stroke-width="3" stroke-linecap="round">
+          <path d="M41 44 l13 -4"/><path d="M99 44 l-13 -4"/>
         </g>
 
-        <!-- 주둥이: 선 없이 흐린 밝은 타원으로 앞으로 부풀립니다 -->
-        <ellipse class="spec" cx="70" cy="82" rx="20" ry="13" fill="${C.furLit}" opacity=".5" filter="url(#ek-soft)"/>
-        <ellipse class="spec" cx="66" cy="78" rx="9" ry="5" fill="#fff" opacity=".12" filter="url(#ek-soft)"/>
-        <path d="M63 77 Q70 75 77 77 Q70 85 63 77 Z" fill="${C.nose}" stroke="${C.line}" stroke-width="1.6"
-          stroke-linejoin="round"/>
-
-        <path class="mouth-closed" d="M64 86 q3 3 6 0 q3 3 6 0" fill="none" stroke="#efe4c9" stroke-width="2.4"
-          stroke-linecap="round"/>
+        <ellipse cx="70" cy="80" rx="14" ry="8.5" fill="${C.belly}"/>
+        <path d="M66.5 75 Q70 73.6 73.5 75 Q70 79.5 66.5 75 Z" fill="${C.nose}" stroke="${C.line}"
+          stroke-width="1.4" stroke-linejoin="round"/>
+        <path class="mouth-closed" d="M64.5 82 q2.8 3 5.5 0 q2.8 3 5.5 0" fill="none" stroke="${C.line}"
+          stroke-width="2" stroke-linecap="round"/>
         <g class="mouth-open">
-          <ellipse cx="70" cy="88" rx="6.8" ry="6.2" fill="#b5424d" stroke="${C.line}" stroke-width="2"/>
-          <ellipse cx="70" cy="91.5" rx="4" ry="2.4" fill="${C.nose}"/>
+          <ellipse cx="70" cy="84" rx="6" ry="5.6" fill="#b5424d" stroke="${C.line}" stroke-width="1.8"/>
+          <ellipse cx="70" cy="87" rx="3.4" ry="2.1" fill="${C.nose}"/>
         </g>
       </g>
     </g>
 
-    <g class="sound" fill="none" stroke="${C.scarfMid}" stroke-width="3.4" stroke-linecap="round">
-      <path d="M121 32 q6 7 0 14"/><path d="M128 26 q11 13 0 26"/>
+    <g class="sound" fill="none" stroke="${C.accent}" stroke-width="3.4" stroke-linecap="round">
+      <path d="M126 52 q6 7 0 14"/><path d="M133 46 q11 13 0 26"/>
     </g>
     <g class="thought" fill="#fff" stroke="${C.line}" stroke-width="1.5">
-      <circle cx="109" cy="10" r="3"/><circle cx="119" cy="3" r="4"/><circle cx="131" cy="-3" r="5"/>
+      <circle cx="126" cy="48" r="3"/><circle cx="133" cy="38" r="4"/><circle cx="139" cy="27" r="4.5"/>
     </g>
   </svg>`;
 
@@ -207,13 +180,14 @@
     .cat:active { transform: scale(0.94); }
     .cat-svg { width: 100%; height: 100%; display: block; overflow: visible; }
     .tag { position: absolute; left: 50%; bottom: -22px; transform: translateX(-50%);
-      background: ${C.scarfMid}; color: #fff; font-family: inherit; font-size: 13px; font-weight: 800; line-height: 1;
+      background: ${C.accent}; color: #fff; font-family: inherit; font-size: 13px; font-weight: 800; line-height: 1;
       padding: 4px 10px; border-radius: 999px; border: 2px solid #fff; white-space: nowrap;
       box-shadow: 0 2px 6px rgb(0 0 0 / 0.15); }
 
-    .cat .tail { transform-box: view-box; transform-origin: 92px 134px; animation: ek-swish 2.8s ease-in-out infinite; }
-    .cat .torso { transform-box: view-box; transform-origin: 70px 145px; animation: ek-breathe 3.4s ease-in-out infinite; }
-    .cat .head { transform-box: view-box; transform-origin: 70px 96px; transform: rotate(-4deg); transition: transform 0.3s; }
+    .cat .tail { transform-box: view-box; transform-origin: 88px 134px; animation: ek-swish 2.8s ease-in-out infinite; }
+    .cat .torso { transform-box: view-box; transform-origin: 70px 142px; animation: ek-breathe 3.4s ease-in-out infinite; }
+    /* 갸웃 — 바닥을 축으로 몸 전체가 기웁니다 (머리만 돌리면 목에 이음새가 생깁니다) */
+    .cat .lean { transform-box: view-box; transform-origin: 70px 142px; transform: rotate(-2deg); transition: transform 0.3s; }
     .cat .eye { transform-box: fill-box; transform-origin: center; animation: ek-blink 5s infinite; }
     .cat .pupils { transition: transform 0.25s;
       transform: translate(calc(var(--gx, 0) * 1px), calc(var(--gy, 0) * 1px)); }
@@ -221,20 +195,20 @@
     .cat .eyes-open { transition: opacity 0.15s; }
     .cat .eyes-happy, .cat .brows, .cat .sound, .cat .thought { opacity: 0; transition: opacity 0.2s; }
     .cat .mouth-open { transform-box: fill-box; transform-origin: center top; transform: scaleY(0); }
-    .cat .paw-l { transform-box: view-box; transform-origin: 60px 144px; }
+    .cat .paw-l { transform-box: view-box; transform-origin: 40px 120px; }
 
     @keyframes ek-swish { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(9deg); } }
     @keyframes ek-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.025); } }
-    @keyframes ek-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+    @keyframes ek-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
 
-    /* 듣는 중: 고개를 더 갸웃 + 소리 표시 */
-    .cat.listening .head { transform: rotate(-10deg); }
+    /* 듣는 중: 갸우뚱 + 소리 표시 */
+    .cat.listening .lean { transform: rotate(-7deg); }
     .cat.listening .sound { opacity: 1; animation: ek-sound 1.1s ease-in-out infinite; }
     @keyframes ek-sound { 50% { opacity: 0.35; } }
 
-    /* 생각 중: 위를 보며 생각 방울 */
-    .cat.thinking .head { transform: rotate(5deg); }
-    .cat.thinking .pupils { transform: translate(3px, -4px); }
+    /* 생각 중: 반대로 갸우뚱하며 위를 보고 생각 방울 */
+    .cat.thinking .lean { transform: rotate(4deg); }
+    .cat.thinking .pupils { transform: translate(1px, -2px); }
     .cat.thinking .thought { opacity: 1; }
     .cat.thinking .thought circle { animation: ek-think 1.2s ease-in-out infinite; }
     .cat.thinking .thought circle:nth-child(2) { animation-delay: 0.2s; }
@@ -244,22 +218,22 @@
     /* 말하는 중: 목소리 크기대로 입 + 살짝 끄덕 */
     .cat.speaking .mouth-closed { opacity: 0; }
     .cat.speaking .mouth-open { transform: scaleY(calc(0.2 + var(--mouth, 0) * 0.8)); }
-    .cat.speaking .head { animation: ek-nod 1.6s ease-in-out infinite; }
-    @keyframes ek-nod { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(-6deg) translateY(1px); } }
+    .cat.speaking .lean { animation: ek-nod 1.6s ease-in-out infinite; }
+    @keyframes ek-nod { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(-4.5deg); } }
 
-    /* 기분 */
+    /* 기분 — 점눈이라 눈 '크기'와 입으로 표정을 냅니다 */
     .cat.mood-happy .eyes-open { opacity: 0; }
     .cat.mood-happy .eyes-happy { opacity: 1; }
     .cat.mood-worried .brows { opacity: 1; }
-    .cat.mood-worried .pupil { transform: scale(0.85); }
-    .cat.mood-surprised .pupil { transform: scale(0.62); }
+    .cat.mood-worried .pupil { transform: scale(0.8); }
+    .cat.mood-surprised .pupil { transform: scale(1.4); }
     .cat.mood-surprised .mouth-closed { opacity: 0; }
-    .cat.mood-surprised .mouth-open { transform: scaleY(0.55); }
+    .cat.mood-surprised .mouth-open { transform: scaleY(0.6); }
     .cat.mood-wave .paw-l { animation: ek-wave 0.7s ease-in-out 3; }
     @keyframes ek-wave {
       0%, 100% { transform: none; }
-      25%, 75% { transform: translate(-8px, -26px) rotate(-38deg); }
-      50% { transform: translate(-8px, -26px) rotate(-12deg); }
+      25%, 75% { transform: translate(-2px, -26px) rotate(-30deg); }
+      50% { transform: translate(-2px, -26px) rotate(-6deg); }
     }
 
     /* 막힘 감지로 먼저 말 걸 때: 깡충 */
@@ -267,6 +241,6 @@
     @keyframes ek-hop { 40% { transform: translateY(-12px); } }
   `;
 
-  // 눈이 커서 시선 이동을 조금 더 크게 (overlay.js 의 lookAt 에서 사용)
-  EK.cat = { svg, css, MOODS: ["happy", "worried", "surprised", "wave"], GAZE: 4 };
+  // 점눈이라 눈동자를 많이 굴리면 어색합니다 (overlay.js 의 lookAt 에서 사용)
+  EK.cat = { svg, css, MOODS: ["happy", "worried", "surprised", "wave"], GAZE: 2 };
 })();
