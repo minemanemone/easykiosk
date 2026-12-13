@@ -2,13 +2,13 @@
    화면 크기는 ../shared/device.css 가 820×1458 로 고정합니다. */
 
 :root {
-  --navy: #10367a;
-  --navy-d: #0b2557;
-  --blue: #1b63c4;
+  --navy: #1c3d6e;
+  --navy-d: #1c3d6e;
+  --blue: #2a62ad;
   --line: #c9d2e0;
   --ink: #16202e;
   --gray: #5c6880;
-  --bg: #eef1f6;
+  --bg: #f3f4f6;
   --red: #c0392b;
 }
 
@@ -28,12 +28,13 @@ body { margin: 0; font-family: "Pretendard", "Malgun Gothic", sans-serif; color:
 
 /* ── 상단 기관 표시줄 ── */
 .top {
-  flex: none; height: 92px; padding: 0 26px; background: linear-gradient(180deg, var(--navy), var(--navy-d));
+  flex: none; height: 92px; padding: 0 26px; background: var(--navy);
   color: #fff; display: flex; align-items: center; justify-content: space-between;
-  border-bottom: 4px solid #d4af37;
+  border-bottom: 0;
 }
 .gov-logo { display: flex; align-items: baseline; gap: 12px; }
-.gl-mark { font-size: 34px; }
+.gl-mark { width: 30px; height: 30px; align-self: center; }
+.gl-mark svg { width: 100%; height: 100%; display: block; }
 .gl-name { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; }
 .gl-sub { font-size: 17px; color: #b9c8e4; }
 .top-right { display: flex; align-items: center; gap: 14px; }
@@ -45,10 +46,11 @@ body { margin: 0; font-family: "Pretendard", "Malgun Gothic", sans-serif; color:
 
 /* ── 시작 화면 ── */
 .attract {
-  position: relative; flex: 1; background: radial-gradient(120% 80% at 50% 0%, #1a4a9c, var(--navy-d) 70%);
+  position: relative; flex: 1; background: var(--navy);
   color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 40px;
 }
-.emblem { font-size: 130px; filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.4)); }
+.emblem { width: 104px; height: 104px; margin-bottom: 8px; }
+.emblem svg { width: 100%; height: 100%; }
 .at-agency { font-size: 32px; color: #cddcf7; letter-spacing: 6px; }
 .at-title { font-size: 76px; font-weight: 900; letter-spacing: -2px; }
 .at-en { font-size: 20px; color: #9db4de; letter-spacing: 1px; margin-bottom: 44px; }
@@ -91,7 +93,8 @@ body { margin: 0; font-family: "Pretendard", "Malgun Gothic", sans-serif; color:
   padding: 26px 18px; font-size: 23px; font-weight: 700; color: #39445a; border-bottom: 1px solid #cad3e0;
   display: flex; align-items: center; gap: 10px;
 }
-.side-item .si-ico { font-size: 26px; }
+.side-item .si-ico { width: 26px; height: 26px; flex: none; }
+.side-item .si-ico svg { width: 100%; height: 100%; display: block; }
 .side-item.on { background: #fff; color: var(--navy); box-shadow: inset 5px 0 0 var(--blue); }
 .docs { flex: 1; overflow-y: auto; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-content: start; }
 .doc { position: relative; background: #fff; border: 2px solid var(--line); border-radius: 6px; padding: 20px 18px 16px; }
@@ -109,8 +112,9 @@ body { margin: 0; font-family: "Pretendard", "Malgun Gothic", sans-serif; color:
 .ag-all { display: flex; align-items: center; gap: 14px; font-size: 24px; padding: 20px; background: #eaf1fc; border: 2px solid #9dbdeb; border-radius: 5px; }
 .cb {
   flex: none; width: 36px; height: 36px; border: 2px solid #8e9cb4; border-radius: 3px; background: #fff;
-  display: grid; place-items: center; font-size: 22px; color: #fff;
+  display: grid; place-items: center; color: #fff;
 }
+.cb svg { width: 24px; height: 24px; }
 .cb.on { background: var(--blue); border-color: var(--blue); }
 .ag-item { border-bottom: 1px solid var(--line); padding: 18px 2px; }
 .ag-head { display: flex; align-items: center; gap: 12px; }
@@ -131,15 +135,16 @@ body { margin: 0; font-family: "Pretendard", "Malgun Gothic", sans-serif; color:
 .pad { margin-top: 30px; display: grid; grid-template-columns: repeat(3, 190px); gap: 14px; }
 .key {
   padding: 26px 0; font-size: 40px; font-weight: 800; text-align: center; background: #fff;
-  border: 2px solid var(--line); border-radius: 5px; box-shadow: 0 3px 0 #d3dae5;
+  border: 2px solid var(--line); border-radius: 4px;
 }
-.key:active { transform: translateY(2px); box-shadow: none; }
+.key:active { background: #e6ebf3; }
 .key.fn { font-size: 24px; color: var(--gray); background: #eef1f6; }
 
 /* ── 4. 지문 인증 ── */
 .finger-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 40px; background: #fff; }
-.fp { font-size: 120px; }
-.fp.fail { filter: grayscale(1); }
+.fp { width: 110px; height: 110px; color: var(--navy); }
+.fp svg { width: 100%; height: 100%; }
+.fp.fail { color: #9aa4b5; }
 .fp-guide { font-size: 26px; line-height: 1.6; text-align: center; }
 .fp-err { color: var(--red); font-size: 28px; }
 .fp-reader {
@@ -189,12 +194,14 @@ body { margin: 0; font-family: "Pretendard", "Malgun Gothic", sans-serif; color:
 .free-msg { margin-top: 24px; padding: 20px; font-size: 24px; text-align: center; background: #eaf7ee; border: 2px solid #8dcba3; border-radius: 5px; }
 .pay-grid { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .pm { padding: 40px 20px; text-align: center; font-size: 26px; font-weight: 800; background: #fff; border: 2px solid var(--line); border-radius: 6px; }
-.pm-ico { display: block; font-size: 56px; margin-bottom: 12px; }
+.pm-ico { display: block; width: 52px; height: 52px; margin: 0 auto 14px; color: var(--navy); }
+.pm-ico svg { width: 100%; height: 100%; }
 .pay-note { margin-top: 16px; font-size: 14px; color: var(--gray); }
 
 /* ── 출력 중 · 완료 ── */
 .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 50px; background: #fff; text-align: center; }
-.print-ico { font-size: 110px; animation: nudge 1.2s ease-in-out infinite; }
+.print-ico { width: 96px; height: 96px; color: var(--navy); animation: nudge 1.2s ease-in-out infinite; }
+.print-ico svg { width: 100%; height: 100%; }
 @keyframes nudge { 50% { transform: translateY(-8px); } }
 .c-title { font-size: 42px; font-weight: 900; letter-spacing: -1px; }
 .c-sub { font-size: 23px; line-height: 1.6; color: var(--gray); }
@@ -202,7 +209,8 @@ body { margin: 0; font-family: "Pretendard", "Malgun Gothic", sans-serif; color:
 .bar { width: 420px; height: 16px; background: #e3e9f2; border-radius: 8px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--blue); animation: fill 3s linear forwards; }
 @keyframes fill { from { width: 0; } to { width: 100%; } }
-.done-ok { width: 130px; height: 130px; display: grid; place-items: center; font-size: 76px; color: #fff; background: #1a7a4a; border-radius: 50%; }
+.done-ok { width: 130px; height: 130px; display: grid; place-items: center; color: #fff; background: #1a7a4a; border-radius: 50%; }
+.done-ok svg { width: 70px; height: 70px; }
 .ticket { padding: 18px 40px; border: 3px dashed var(--navy); border-radius: 6px; }
 .ticket small { display: block; font-size: 17px; color: var(--gray); }
 .ticket b { font-size: 46px; letter-spacing: 2px; }
@@ -210,8 +218,10 @@ body { margin: 0; font-family: "Pretendard", "Malgun Gothic", sans-serif; color:
 
 /* ── 팝업 ── */
 .modal-wrap { position: absolute; inset: 0; background: rgb(8 18 40 / 0.6); display: grid; place-items: center; z-index: 50; }
-.modal { width: 640px; padding: 40px 36px; background: #fff; border-radius: 8px; border-top: 8px solid var(--navy); text-align: center; box-shadow: 0 24px 60px rgb(0 0 0 / 0.4); }
-.m-ico { font-size: 76px; }
+.modal-wrap[hidden], .toast[hidden] { display: none; }
+.modal { width: 640px; padding: 40px 36px; background: #fff; border-radius: 8px; border-top: 0; text-align: center; }
+.m-ico { width: 64px; height: 64px; margin: 0 auto; color: var(--navy); }
+.m-ico svg { width: 100%; height: 100%; }
 .m-ico.pulse { animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { transform: scale(1.12); } }
 .m-title { font-size: 32px; font-weight: 800; margin: 14px 0 12px; line-height: 1.4; }
@@ -222,5 +232,5 @@ body { margin: 0; font-family: "Pretendard", "Malgun Gothic", sans-serif; color:
 .toast {
   position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); z-index: 60;
   padding: 18px 28px; background: rgb(16 32 62 / 0.94); color: #fff; font-size: 22px; font-weight: 700;
-  border-radius: 6px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.35); max-width: 80%; text-align: center;
+  border-radius: 6px; max-width: 80%; text-align: center;
 }

@@ -38,10 +38,13 @@ const baseFee = () => (dept()?.fee ?? 0) + (S.visit === "first" ? 2000 : 0); // 
 const rate = () => DISCOUNTS.find((d) => d.id === S.discount).rate;
 const totalFee = () => Math.round((baseFee() * (1 - rate())) / 10) * 10;
 
+// 단색 선 아이콘 (이모지 대신)
+const ICON = {"cross": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 3h6v6h6v6h-6v6H9v-6H3V9h6z\"/></svg>", "clip": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3h6v1M9 11h6M9 15h4\"/></svg>", "card": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M3 10h18M7 15h3\"/></svg>", "doc": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 3h7l5 5v13H7z\"/><path d=\"M14 3v5h5M10 13h6M10 17h6\"/></svg>", "check": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l3 3 5-6\"/></svg>", "phone": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"7\" y=\"3\" width=\"10\" height=\"18\" rx=\"2\"/><path d=\"M11 18h2\"/></svg>", "clock": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>"};
+
 // ── 화면 ───────────────────────────────────────────
 function attractView() {
   return `<div class="attract tap" data-act="start">
-      <div class="at-mark">🏥</div>
+      <div class="at-mark">${ICON.cross}</div>
       <div class="at-name">${HOSPITAL.name}</div>
       <div class="at-title">무인접수기</div>
       <div class="at-en">Self Check-in Kiosk</div>
@@ -57,9 +60,9 @@ function menuView() {
   return `<div class="page">
       <div class="page-top"><span class="pt-step">1 / 5</span><h2>원하시는 업무를 선택하십시오</h2></div>
       <div class="big-grid">
-        ${item("to-dept", "📋", "진료 접수", "오늘 진료를 보러 오셨어요")}
-        ${item("counter", "💳", "진료비 수납", "진료 후 비용을 내실 때", true)}
-        ${item("counter", "📄", "증명서 발급", "진단서·영수증·납입확인서", true)}
+        ${item("to-dept", ICON.clip, "진료 접수", "오늘 진료를 보러 오셨어요")}
+        ${item("counter", ICON.card, "진료비 수납", "진료 후 비용을 내실 때", true)}
+        ${item("counter", ICON.doc, "증명서 발급", "진단서·영수증·납입확인서", true)}
       </div>
       <p class="foot-note">※ 수납·증명서는 1층 원무과 창구(2번)를 이용하여 주시기 바랍니다.</p>
     </div>`;
@@ -164,7 +167,7 @@ function confirmView() {
 
 function doneView() {
   return `<div class="page done">
-      <div class="dn-ico">✅</div>
+      <div class="dn-ico">${ICON.check}</div>
       <div class="dn-title">접수가 완료되었습니다</div>
       <div class="wait-no">${S.waitNo}</div>
       <div class="dn-sub">${dept().name} 앞 대기 화면에서 번호를 확인해 주십시오.<br />
@@ -186,7 +189,7 @@ function modalView() {
   }
   if (S.modal === "alarm") {
     return `<div class="modal">
-        <div class="m-ico">📱</div>
+        <div class="m-ico">${ICON.phone}</div>
         <div class="m-title">진료 순서 알림을 받으시겠습니까?</div>
         <div class="m-sub">휴대폰 번호를 남기시면 순서가 가까워질 때 문자로 알려 드립니다.</div>
         <div class="ph-box">010 - <span class="ph">${S.phone.padEnd(8, "·")}</span></div>
@@ -199,7 +202,7 @@ function modalView() {
   }
   if (S.modal === "timeout") {
     return `<div class="modal">
-        <div class="m-ico">⏰</div>
+        <div class="m-ico">${ICON.clock}</div>
         <div class="m-title">이용 시간이 <b id="to-left">${secondsLeft()}</b>초 남았습니다</div>
         <div class="m-sub">계속 이용하시겠습니까?<br />시간이 지나면 입력하신 내용이 삭제됩니다.</div>
         <div class="btn tap" data-act="keep">계속하기</div>

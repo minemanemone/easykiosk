@@ -1,3 +1,6 @@
+// 단색 선 아이콘 (이모지 대신)
+export const ICON = {"gov": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 21h18M3 9h18\"/></svg>", "user": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 3.5-7 8-7s8 3 8 7\"/></svg>", "home": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6\"/></svg>", "car": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 16V11l2-5h10l2 5v5M3 16h18M5 16v3M19 16v3M7 13h2M15 13h2\"/></svg>", "card": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M3 10h18M7 15h3\"/></svg>", "doc": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 3h7l5 5v13H7z\"/><path d=\"M14 3v5h5M10 13h6M10 17h6\"/></svg>", "coin": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v10M9.5 9.5c.6-.9 1.6-1.2 2.5-1.2 1.4 0 2.5.7 2.5 1.8 0 2.4-5 1.3-5 3.8 0 1.1 1.1 1.9 2.5 1.9 1 0 2-.4 2.5-1.2\"/></svg>", "hand": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3c-3 0-5 2-5 5v3M12 3c3 0 5 2 5 5v6c0 4-2.5 7-5.5 7S6 18 6 15\"/><path d=\"M9 9c0-1.7 1.3-3 3-3s3 1.3 3 3v4M12 9v6M9 12v3\"/></svg>", "print": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z\"/></svg>", "warn": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3l10 18H2z\"/><path d=\"M12 10v5M12 18v.5\"/></svg>", "clock": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>", "check": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>"};
+
 // 한빛시 무인민원발급기 — 발급 가능한 증명서 데이터
 // 실제 무인민원발급기의 용어·수수료를 흉내 낸 시연용 데이터입니다. (실제 수수료와 다를 수 있습니다)
 //
@@ -11,11 +14,11 @@
 export const AGENCY = { name: "한빛시청", sub: "무인민원발급창구", en: "HANBIT CITY" };
 
 export const CATEGORIES = [
-  { id: "resident", name: "주민·가족", icon: "👤" },
-  { id: "estate", name: "부동산·토지", icon: "🏠" },
-  { id: "car", name: "자동차", icon: "🚗" },
-  { id: "tax", name: "세금·보험", icon: "💳" },
-  { id: "etc", name: "병적·기타", icon: "📄" },
+  { id: "resident", name: "주민·가족", icon: ICON.user },
+  { id: "estate", name: "부동산·토지", icon: ICON.home },
+  { id: "car", name: "자동차", icon: ICON.car },
+  { id: "tax", name: "세금·보험", icon: ICON.card },
+  { id: "etc", name: "병적·기타", icon: ICON.doc },
 ];
 
 const RESIDENT = { rrn: true, past: true, members: true, purpose: true };
@@ -100,8 +103,8 @@ export const EXEMPTIONS = [
 ];
 
 export const PAY_METHODS = [
-  { id: "card", name: "신용/체크카드", emoji: "💳" },
-  { id: "cash", name: "현금 (동전·지폐)", emoji: "🪙" },
+  { id: "card", name: "신용/체크카드", emoji: ICON.card },
+  { id: "cash", name: "현금 (동전·지폐)", emoji: ICON.coin },
 ];
 
 export const findDoc = (id) => DOCS.find((d) => d.id === id);

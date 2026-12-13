@@ -10,6 +10,7 @@
 //   · 65세 이상 수수료 면제를 작은 글씨로만 안내  ← 도우미가 짚어 줄 거리
 //   · 60초 시간 제한
 
+import { ICON } from "./docs.js";
 import {
   AGENCY, CATEGORIES, DOCS, RRN_OPTIONS, PAST_OPTIONS, MEMBER_OPTIONS, PERIODS, PURPOSES,
   MAX_COPIES, EXEMPTIONS, PAY_METHODS, findDoc, won,
@@ -63,7 +64,7 @@ const agreeOk = () => AGREE_TERMS.filter((t) => t.req).every((t) => S.agreed.inc
 // ── 화면 ───────────────────────────────────────────
 function attractView() {
   return `<div class="attract tap" data-act="start">
-      <div class="emblem">🏛️</div>
+      <div class="emblem">${ICON.gov}</div>
       <div class="at-agency">${AGENCY.name}</div>
       <div class="at-title">무인민원발급기</div>
       <div class="at-en">Civil Service Issuing Machine</div>
@@ -103,7 +104,7 @@ function listView() {
 
 function agreeView() {
   const all = AGREE_TERMS.every((t) => S.agreed.includes(t.id));
-  const box = (on) => `<span class="cb ${on ? "on" : ""}">${on ? "✔" : ""}</span>`;
+  const box = (on) => `<span class="cb ${on ? "on" : ""}">${on ? ICON.check : ""}</span>`;
   return `<div class="page">
       <div class="page-top"><span class="pt-step">2 / 5</span><h2>개인정보 수집·이용에 동의하십니까?</h2></div>
       <div class="agree-body" id="agree-body">
@@ -150,7 +151,7 @@ function fingerView() {
   return `<div class="page">
       <div class="page-top"><span class="pt-step">4 / 5</span><h2>본인 확인을 위해 지문을 인증하십시오</h2></div>
       <div class="finger-body">
-        <div class="fp ${failed ? "fail" : ""}">🫲</div>
+        <div class="fp ${failed ? "fail" : ""}">${ICON.hand}</div>
         <div class="fp-guide">${
           failed
             ? `<b class="fp-err">지문이 인식되지 않았습니다.</b><br />손가락을 떼지 말고 3초간 그대로 올려 주십시오.`
@@ -249,7 +250,7 @@ function payView() {
 
 function printingView() {
   return `<div class="center">
-      <div class="print-ico">🖨️</div>
+      <div class="print-ico">${ICON.print}</div>
       <div class="c-title">증명서를 출력하고 있습니다</div>
       <div class="c-sub">용지를 당기지 마시고 잠시 기다려 주십시오</div>
       <div class="bar"><i></i></div>
@@ -258,7 +259,7 @@ function printingView() {
 
 function doneView() {
   return `<div class="center">
-      <div class="done-ok">✓</div>
+      <div class="done-ok">${ICON.check}</div>
       <div class="c-title">발급이 완료되었습니다</div>
       <div class="ticket"><small>발급번호</small><b>${S.issueNo}</b></div>
       <div class="c-sub">아래 배출구에서 증명서 ${S.d.copies}통을 가져가십시오.<br />증명서와 함께 영수증이 출력됩니다.</div>
@@ -270,7 +271,7 @@ function doneView() {
 function modalView() {
   if (S.modal === "selfonly") {
     return `<div class="modal">
-        <div class="m-ico">⚠️</div>
+        <div class="m-ico">${ICON.warn}</div>
         <div class="m-title">본인만 발급받을 수 있는 민원입니다</div>
         <div class="m-sub">${doc().name}은(는) 대리 발급이 불가능합니다.<br />본인 확인(지문 인증) 후 발급이 진행됩니다.</div>
         <div class="btn tap" data-act="selfonly-ok">확인했습니다</div>
@@ -279,7 +280,7 @@ function modalView() {
   if (S.modal === "paying") {
     const msg = S.payMethod === "card" ? "카드를 아래 투입구에 꽂아 주십시오" : "지폐를 아래 투입구에 넣어 주십시오";
     return `<div class="modal">
-        <div class="m-ico pulse">${S.payMethod === "card" ? "💳" : "🪙"}</div>
+        <div class="m-ico pulse">${S.payMethod === "card" ? ICON.card : ICON.coin}</div>
         <div class="m-title">${msg}</div>
         <div class="m-sub">결제 대기 중 … <b>${S.payLeft}</b>초</div>
         <div class="btn ghost tap" data-act="cancel-pay">결제 취소</div>
@@ -287,7 +288,7 @@ function modalView() {
   }
   if (S.modal === "timeout") {
     return `<div class="modal">
-        <div class="m-ico">⏰</div>
+        <div class="m-ico">${ICON.clock}</div>
         <div class="m-title">이용 시간이 <b id="to-left">${secondsLeft()}</b>초 남았습니다</div>
         <div class="m-sub">계속 이용하시겠습니까?<br />시간이 지나면 입력한 내용이 삭제되고 처음 화면으로 돌아갑니다.</div>
         <div class="btn tap" data-act="keep">계속하기</div>
