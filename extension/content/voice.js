@@ -197,8 +197,11 @@
     const stopMeter = await meter(audio);
     try {
       await audio.play(); // 서버가 소리를 만들어 보내기 시작하면 바로 재생
-      await new Promise((r) => (audio.onended = audio.onerror = audio.onpause = r));
-      return true;
+      // 재생 도중 끊기면(서버 오류 등) 조용히 넘어가지 말고 브라우저 목소리로 이어서 읽어야 합니다.
+      return await new Promise((r) => {
+        audio.onended = audio.onpause = () => r(true); // 다 읽었거나, 사용자가 끊음
+        audio.onerror = () => r(false); // 실패 → 브라우저 목소리로
+      });
     } catch {
       return false; // mock 모드(204), 서버 오류, 자동 재생 차단 등 → 브라우저 목소리로
     } finally {
