@@ -17,6 +17,8 @@ app.use(express.static(path.join(here, "..", "kiosks")));
 // 개발용: 캐릭터 미리보기(/dev/character.html)가 확장 프로그램의 그림 파일(/ext/...)을 불러옴
 app.use("/dev", express.static(path.join(here, "..", "dev")));
 app.use("/ext", express.static(path.join(here, "..", "extension")));
+// 시연영상(/dev/demo.html)에 쓰는 판넬 사진
+app.use("/photos", express.static(path.join(here, "..", "판넬사진")));
 
 // API 없이도 흐름을 확인할 수 있도록 하는 가짜 응답
 // (화면 바뀜: 창이 떴을 때만 말함 / 그 외: 화면의 첫 번째 버튼을 안내)
