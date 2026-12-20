@@ -186,7 +186,7 @@ docs/        설계 문서 · 회의록 · 제출 서류
 
 - `extension/` 수정 후에는 `chrome://extensions` 에서 🔄 를 누르고 키오스크 페이지도 새로고침해야 반영됩니다.
 - 캐릭터 미리보기: http://localhost:3000/dev/character.html
-- 성과공유회 시연영상: http://localhost:3000/dev/demo.html (실제 하루커피 키오스크 + 실제 도우미 화면을 정해진 대사로 자동 재생. 스페이스 정지 · ←/→ 장면 · F 전체화면 · V 목소리)
+- 성과공유회 시연영상: http://localhost:3000/dev/demo.html (하루커피 키오스크 화면 중 필요한 부분 + 실제 이지 캐릭터를 정해진 대사로 자동 재생, 배경음악 포함. 스페이스 정지 · ←/→ 장면 · F 전체화면 · V 목소리 · M 배경음악)
 - 기본 모델은 `gpt-5.4-mini`(추론 강도 `low`). `.env` 의 `OPENAI_MODEL`, `OPENAI_REASONING_EFFORT` 로 변경 가능합니다.
 - 메뉴 사진 생성: `node --env-file=.env tools/make-menu-photos.mjs` (한 장만 `--only 메뉴id`, 다시 만들기 `--force`)
 - 키오스크는 세로 9:16 기계 틀(`kiosks/shared/device.*`)로 표시되며 창 크기에 맞춰 확대·축소됩니다. F11 권장.

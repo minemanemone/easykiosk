@@ -6,131 +6,165 @@
 <title>이지키오스크 시연영상</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 <!--
-  이지키오스크 시연영상 (성과공유회용)
+  이지키오스크 시연영상 (성과공유회용, 약 1분 40초)
   · 실행: npm run mock (또는 npm run dev) → http://localhost:3000/dev/demo.html
-  · 실제 하루커피 키오스크(/cafe/)를 그대로 띄우고, 그 위에 실제 도우미 화면(extension/content 의 cat·overlay)을 올립니다.
-    키오스크 코드는 고치지 않습니다. 이지의 대사는 server/prompt.js 규칙에 맞춰 미리 정한 문장입니다.
+  · 발표장에서도 보이도록, 하루커피 키오스크(/cafe/) 화면 중 그 단계에 필요한 부분만 크게 옮겨 그립니다.
+    이지 그림은 확장 프로그램의 실제 캐릭터(extension/content/cat.js), 대사는 server/prompt.js 규칙에 맞춰 미리 정한 문장입니다.
   · 이지 목소리: 서버에 OPENAI_API_KEY 가 있으면(npm run dev) 실제 이지 목소리, 없으면 브라우저 한국어 목소리, 그것도 없으면 자막만.
-  · 조작: 스페이스 재생/정지 · ←/→ 장면 이동 · R 처음부터 · F 전체화면 · V 목소리 켜기/끄기
+  · 배경음악: 외부 음원 없이 Web Audio 로 직접 연주(저작권 문제 없음). 이지가 말할 때는 소리를 줄입니다.
+  · 조작: 스페이스 재생/정지 · ←/→ 장면 이동 · R 처음부터 · F 전체화면 · V 목소리 · M 배경음악 켜기/끄기
 -->
 <style>
-:root { --mint: #3fb596; --mint-d: #2c937a; --navy: #12161f; --ink: #1e1a16; --muted: #6b645a; --cream: #fff8ef; --line: #eadfd0;
+:root { --mint: #3fb596; --mint-d: #2c937a; --navy: #12161f; --knavy: #1f2a44; --ink: #1e1a16; --blue: #2563eb;
   --ease: cubic-bezier(.16, 1, .3, 1); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; overflow: clip; background: #07090d; }
 body { font-family: "Pretendard", "Malgun Gothic", sans-serif; color: var(--ink); word-break: keep-all; }
 body.playing { cursor: none; }
 .viewport { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; overflow: clip; }
-#stage { position: relative; flex: none; width: 1920px; height: 1080px; overflow: clip; transform-origin: center; background: var(--cream); }
+#stage { position: relative; flex: none; width: 1920px; height: 1080px; overflow: clip; transform-origin: center; background: #fff8ef; }
 #stage.paused * { animation-play-state: paused !important; }
 
 /* ── 장면 공통 ───────────────────────── */
-.scene { position: absolute; inset: 0; display: none; overflow: clip;
-  background: radial-gradient(ellipse at 85% 8%, #fde9cf, transparent 60%), var(--cream); }
+.scene { position: absolute; inset: 0; display: none; overflow: clip; color: var(--ink);
+  background: radial-gradient(ellipse at 85% 0%, #ffe2bf, transparent 55%), radial-gradient(ellipse at 0% 100%, #fdebd3, transparent 50%), #fff8ef; }
 .scene.on { display: block; animation: sceneIn .7s var(--ease) both; }
-.scene.dark { background: radial-gradient(ellipse at 50% 100%, #1f4a3f, transparent 65%), var(--navy); color: #fff; }
 @keyframes sceneIn { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: none; } }
 @keyframes rise { from { opacity: 0; transform: translateY(34px); } to { opacity: 1; transform: none; } }
 @keyframes heroIn { from { opacity: 0; transform: translateY(50px) scale(.97); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
-.accent { color: var(--mint-d); }
-.dark .accent { color: #6fd9b9; }
-.corner { position: absolute; left: 64px; top: 46px; font-size: 22px; font-weight: 800; color: #a3978a; letter-spacing: -.5px; z-index: 5; }
-.dark .corner { color: #6d8a80; }
-.corner b { color: var(--mint-d); margin-right: 8px; }
+.accent { color: #e8730c; }
 
 .hero { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; text-align: center; }
-.hero h1 { font-size: 112px; line-height: 1.17; letter-spacing: -5px; font-weight: 800; animation: heroIn 1.3s .1s var(--ease) both; }
-.hero p { font-size: 30px; color: #9fb3ac; animation: rise 1s .8s both; }
-.eyebrow { font-size: 23px; letter-spacing: 3px; color: #6fd9b9; font-weight: 800; animation: rise 1s both; }
-.hero .note { font-size: 20px; color: #6d8a80; animation: rise 1s 1.4s both; }
-
-/* 진짜 이지 고양이 (extension/content/cat.js 의 그림을 그대로) */
-.hero-cat { animation: pop .8s .3s var(--ease) both; }
+.hero h1 { font-size: 104px; line-height: 1.17; letter-spacing: -5px; font-weight: 800; animation: heroIn 1.3s .1s var(--ease) both; }
+.hero p { font-size: 30px; color: #8a7a68; animation: rise 1s .8s both; }
+.eyebrow { font-size: 23px; letter-spacing: 3px; color: var(--mint-d); font-weight: 800; animation: rise 1s both; }
+.hero .note { font-size: 20px; color: #a39482; animation: rise 1s 1.4s both; }
+.hero-cat { animation: pop .8s .3s var(--ease) both; margin-bottom: 24px; }
 .hero-cat .cat { width: 190px; height: 204px; cursor: default; }
 .hero-cat .tag { font-size: 20px; bottom: -32px; }
 
-/* 문제 장면 */
-.split { display: grid; grid-template-columns: 560px 1fr; gap: 110px; align-items: center; height: 100%; padding: 0 150px 0 190px; }
-.shot { width: 520px; aspect-ratio: 900 / 1460; overflow: hidden; border-radius: 34px 34px 12px 12px;
-  box-shadow: 0 40px 80px -30px rgb(60 40 20 / .45); animation: rise 1.1s var(--ease) both; }
-.shot img { width: 100%; display: block; }
-.title { font-size: 72px; line-height: 1.2; letter-spacing: -3px; font-weight: 800; animation: rise .9s both; }
-.rows { margin-top: 48px; display: grid; gap: 22px; }
-.row { display: flex; align-items: center; gap: 26px; background: #fff; border: 2px solid var(--line); border-radius: 22px; padding: 22px 30px;
-  animation: rise .8s var(--ease) both; }
-.row .k { flex: none; min-width: 230px; font-size: 30px; font-weight: 900; color: var(--mint-d); }
-.row .v { font-size: 30px; font-weight: 600; }
+/* ── 시연 장면 ─────────────────────────── */
 
-/* 흐름 장면 */
-.flow { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 70px; }
-.steps { display: flex; align-items: center; gap: 26px; }
-.step { width: 330px; height: 300px; background: #fff; border: 2px solid var(--line); border-radius: 30px; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 16px; text-align: center; animation: pop .7s var(--ease) both; }
-.step .ic { font-size: 74px; }
-.step b { font-size: 34px; letter-spacing: -1px; }
-.step span { font-size: 23px; color: var(--muted); line-height: 1.4; }
-.arrow { font-size: 50px; color: #c9bba8; animation: pop .5s both; }
-.flow .more { font-size: 36px; font-weight: 700; animation: rise .9s 2.6s both; }
-.flow .more b { color: var(--mint-d); }
 
-/* 5종 장면 */
-.five { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 56px; }
-.five .title { text-align: center; }
-.tiles { display: flex; gap: 34px; }
-.tile { width: 300px; text-align: center; animation: rise .9s var(--ease) both; }
-.tile .shot { width: 300px; border-radius: 22px 22px 8px 8px; animation: none; box-shadow: 0 26px 50px -24px rgb(60 40 20 / .5); }
-.tile b { display: block; margin-top: 22px; font-size: 30px; }
-.tile span { font-size: 22px; color: var(--muted); }
+/* 자막: 화면 위 가운데 */
+.cap { position: absolute; left: 0; right: 0; top: 64px; display: flex; justify-content: center; align-items: center; gap: 22px; }
+.cap .no { flex: none; width: 66px; height: 66px; border-radius: 50%; background: var(--mint); display: grid; place-items: center;
+  font-size: 34px; font-weight: 900; }
+.cap .no:empty { display: none; }
+.cap .txt { font-size: 60px; font-weight: 800; letter-spacing: -2.5px; }
+.cap .txt em { font-style: normal; color: #e8730c; }
+.cap.in { animation: rise .6s var(--ease) both; }
 
-/* 코드 장면 */
-.code { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 60px; }
-.term { width: 1400px; background: #0b0e14; border: 1px solid #263040; border-radius: 22px; padding: 40px 48px; font-family: Consolas, "D2Coding", monospace;
-  font-size: 25px; line-height: 1.7; color: #c9d4e3; box-shadow: 0 40px 90px rgb(0 0 0 / .5); animation: rise 1s var(--ease) both; }
-.term .p { color: #6fd9b9; }
-.term .out { color: #8b97a8; opacity: 0; animation: rise .6s 1.8s both; }
-.code h2 { font-size: 78px; letter-spacing: -3px; font-weight: 800; animation: heroIn 1.1s 2.3s var(--ease) both; }
-.code p { font-size: 30px; color: #9fb3ac; margin-top: -30px; animation: rise 1s 2.9s both; }
+/* 왼쪽: 키오스크 화면 중 필요한 부분만 크게 */
+.kbox { position: absolute; left: 120px; top: 200px; width: 860px; height: 720px; background: #f4f3ef; border-radius: 36px; overflow: hidden;
+  box-shadow: 0 40px 80px -20px rgb(120 70 20 / .35); border: 10px solid #2b2520; color: var(--ink); }
+.khead { height: 74px; background: var(--knavy); color: #fff; display: flex; align-items: center; gap: 14px; padding: 0 30px; font-size: 27px; font-weight: 900; }
+.khead small { font-size: 19px; font-weight: 700; opacity: .65; }
+.khead .timer { margin-left: auto; background: rgb(255 255 255 / .14); border-radius: 999px; padding: 6px 18px; font-size: 21px; }
+.kbody { position: absolute; inset: 74px 0 0 0; padding: 34px 40px; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+.kbody.in { animation: fragIn .55s var(--ease) both; }
+@keyframes fragIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+.ktitle { font-size: 40px; font-weight: 900; text-align: center; letter-spacing: -1px; }
+.ksub { font-size: 26px; text-align: center; color: #5c5a55; margin-top: -10px; }
+.ksub b { color: #d9480f; }
+.klabel { font-size: 28px; font-weight: 800; color: #4b5468; }
+.klabel .req { font-size: 19px; color: #e0483e; border: 2px solid #e0483e; border-radius: 8px; padding: 1px 8px; margin-left: 10px; vertical-align: 3px; }
+.krow { display: flex; gap: 20px; }
+.krow > * { flex: 1; }
+.kbtn { position: relative; background: #fff; border: 3px solid #dcd8cf; border-radius: 20px; font-size: 38px; font-weight: 800; color: var(--ink);
+  display: grid; place-items: center; text-align: center; padding: 20px; transition: background .25s, color .25s, border-color .25s, transform .15s; }
+.kbtn small { display: block; font-size: 20px; font-weight: 700; opacity: .6; }
+.kbtn.sel { background: var(--knavy); color: #fff; border-color: var(--knavy); }
+.kbtn.yellow { background: #ffd84d; border-color: #ffd84d; color: var(--knavy); font-size: 40px; padding: 24px; }
+.kbtn.off { background: #e4e1da; border-color: #e4e1da; color: #a19c93; }
+.kbtn.pressed { transform: scale(.96); filter: brightness(.9); }
+.kbtn.small { background: none; border: 0; font-size: 28px; font-weight: 700; color: #7b746a; text-decoration: underline; padding: 8px; justify-self: center; align-self: center; }
+.khero { display: flex; align-items: center; gap: 24px; }
+.khero img { width: 110px; height: 110px; border-radius: 18px; object-fit: cover; }
+.khero b { font-size: 38px; display: block; }
+.khero span { font-size: 26px; color: #5c5a55; font-weight: 700; }
 
-/* ── 키오스크 시연 장면 ───────────────────── */
-#demo { background: var(--navy); }
-#kframe { position: absolute; left: 0; top: 0; width: 1920px; height: 940px; border: 0; background: var(--navy); }
-.band { position: absolute; left: 0; right: 0; bottom: 0; height: 140px; display: flex; align-items: center; gap: 26px; padding: 0 64px;
-  background: linear-gradient(#12161f00, #0b0e14 40%); color: #fff; }
-.band .no { flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--mint); display: grid; place-items: center;
-  font-size: 32px; font-weight: 900; }
-.band .no:empty { display: none; }
-.band .txt { font-size: 42px; font-weight: 800; letter-spacing: -1.5px; }
-.band .txt.in { animation: rise .6s var(--ease) both; }
-.band .txt em { font-style: normal; color: #6fd9b9; }
-.band .note { margin-left: auto; text-align: right; font-size: 17px; line-height: 1.5; color: #6d7a90; }
+.menu { display: grid; grid-template-columns: 210px 1fr; gap: 26px; }
+.side { display: flex; flex-direction: column; gap: 14px; }
+.side .kbtn { font-size: 32px; padding: 22px 10px; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-content: start; }
+.card { position: relative; background: #fff; border-radius: 22px; padding: 16px 16px 20px; text-align: center; border: 3px solid #e7e3da; }
+.card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; display: block; }
+.card b { display: block; font-size: 30px; margin-top: 12px; }
+.card span { font-size: 26px; color: var(--knavy); font-weight: 800; }
 
-.panel { position: absolute; left: 1290px; top: 70px; width: 560px; display: grid; gap: 26px; }
-.guest { background: #fff; border-radius: 24px; padding: 22px 28px; box-shadow: 0 20px 50px rgb(0 0 0 / .35); opacity: 0; transform: translateY(16px);
-  transition: opacity .4s, transform .4s var(--ease); }
-.guest.show { opacity: 1; transform: none; }
-.guest small { display: block; font-size: 20px; font-weight: 800; color: #2563eb; }
-.guest .say { margin-top: 6px; font-size: 38px; font-weight: 800; letter-spacing: -1px; min-height: 52px; }
-.checks { background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .12); border-radius: 24px; padding: 24px 26px; color: #fff; }
-.checks h3 { font-size: 21px; font-weight: 800; color: #8fa1b8; letter-spacing: 1px; margin-bottom: 10px; }
-.ck { display: flex; align-items: center; gap: 16px; font-size: 26px; font-weight: 700; color: #5d6a80; padding: 10px 12px; border-radius: 14px;
-  transition: background .4s, color .4s; }
-.ck i { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 2px solid #3a4558; display: grid; place-items: center;
-  font-style: normal; font-size: 18px; color: transparent; transition: .4s; }
-.ck.on { color: #e6edf6; }
-.ck.on i { background: var(--mint); border-color: var(--mint); color: #fff; }
-.ck.now { background: rgb(63 181 150 / .18); color: #fff; }
-.skip { position: absolute; left: 1290px; top: 840px; width: 560px; text-align: center; font-size: 26px; font-weight: 800; color: #1e1a16;
-  background: #ffd84d; border-radius: 999px; padding: 12px 20px; opacity: 0; transition: opacity .4s; }
+.ups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; padding: 14px; border-radius: 22px; position: relative; }
+.up { background: #fff; border-radius: 20px; padding: 14px; text-align: center; border: 3px solid #e7e3da; }
+.up img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; display: block; }
+.up b { display: block; font-size: 26px; margin-top: 8px; }
+.up span { display: block; margin-top: 8px; background: var(--knavy); color: #fff; border-radius: 12px; padding: 6px; font-size: 22px; font-weight: 800; }
+
+.pnum { font-size: 46px; font-weight: 900; text-align: center; letter-spacing: 2px; color: #a19c93; }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 10px; border-radius: 20px; position: relative; }
+.pad div { background: #fff; border: 3px solid #e7e3da; border-radius: 14px; font-size: 30px; font-weight: 800; text-align: center; padding: 10px; }
+
+.sum { position: relative; background: #fff; border-radius: 22px; padding: 26px 32px; display: grid; gap: 14px; border: 3px solid #e7e3da; }
+.sum .line { display: flex; justify-content: space-between; font-size: 32px; font-weight: 800; }
+.sum .line small { display: block; font-size: 22px; color: #7b746a; font-weight: 700; }
+.sum .tot { border-top: 2px dashed #dcd8cf; padding-top: 14px; font-size: 38px; color: var(--knavy); }
+
+.done { align-items: center; text-align: center; }
+.done .ok { width: 150px; height: 150px; border-radius: 50%; background: var(--mint); color: #fff; font-size: 90px; display: grid; place-items: center; margin: 0 auto; animation: pop .6s var(--ease) both; }
+.done .num { font-size: 30px; color: #5c5a55; }
+.done .num b { display: block; font-size: 96px; color: var(--knavy); line-height: 1.1; }
+
+/* 이지 하이라이트 (실제 도우미와 같은 모양) */
+.hl { outline: 7px solid var(--blue); outline-offset: 5px; border-radius: 20px; animation: hlPulse 1.2s ease-in-out infinite; z-index: 2; }
+.hl::after { content: "👆 여기"; position: absolute; top: -52px; right: -8px; background: var(--blue); color: #fff; font-size: 24px; font-weight: 800;
+  padding: 4px 16px; border-radius: 999px; white-space: nowrap; text-decoration: none; letter-spacing: 0; }
+@keyframes hlPulse { 50% { outline-color: #6b98ff; } }
+
+.skip { position: absolute; left: 50%; top: 110px; translate: -50% 0; z-index: 5; font-size: 28px; font-weight: 800; color: var(--ink);
+  background: #ffd84d; border-radius: 999px; padding: 12px 28px; box-shadow: 0 10px 30px rgb(0 0 0 / .3); opacity: 0; transition: opacity .4s; white-space: nowrap; }
 .skip.show { opacity: 1; }
 
+/* 오른쪽: 손님 ↔ 이지 대화 */
+.goal { position: absolute; left: 1050px; top: 200px; width: 760px; display: flex; align-items: center; gap: 16px; font-size: 32px; font-weight: 800;
+  background: #fff; border: 3px solid #f3c68f; color: var(--ink); box-shadow: 0 10px 30px -12px rgb(120 70 20 / .25); border-radius: 22px; padding: 18px 26px;
+  opacity: 0; transform: translateY(-10px); transition: .5s var(--ease); }
+.goal.show { opacity: 1; transform: none; }
+.goal small { font-size: 24px; color: #e8730c; }
+.talk { position: absolute; left: 1050px; top: 300px; width: 760px; height: 620px; display: flex; flex-direction: column; justify-content: center; gap: 30px; }
+.guest { align-self: flex-end; max-width: 640px; background: var(--blue); color: #fff; border-radius: 32px 32px 8px 32px; padding: 20px 32px;
+  font-size: 40px; font-weight: 800; letter-spacing: -1px; opacity: 0; transform: translateY(16px); transition: opacity .4s, transform .4s var(--ease); }
+.guest small { display: block; font-size: 21px; opacity: .8; margin-bottom: 2px; }
+.guest.show { opacity: 1; transform: none; }
+.ezy { display: flex; gap: 20px; align-items: flex-end; }
+.ezy .who { flex: none; position: relative; }
+.ezy .cat { width: 170px; height: 182px; cursor: default; }
+.ezy .tag { font-size: 19px; bottom: -28px; }
+.bubble { flex: 1; background: #fff; color: var(--ink); border: 5px solid var(--mint); box-shadow: 0 16px 40px -16px rgb(120 70 20 / .3); border-radius: 32px 32px 32px 8px; padding: 26px 32px;
+  font-size: 42px; font-weight: 800; line-height: 1.38; letter-spacing: -1.2px; opacity: 0; transform: translateY(10px); transition: opacity .3s, transform .3s var(--ease); }
+.bubble.show { opacity: 1; transform: none; }
+.bubble .badge { display: inline-block; font-size: 25px; font-weight: 800; color: #fff; background: #e0483e; border-radius: 999px; padding: 5px 18px;
+  margin-bottom: 12px; letter-spacing: 0; }
+.bubble .badge.mint { background: var(--mint-d); }
+.bubble .badge.amber { background: #e8890c; }
+.bubble .yn { display: flex; gap: 16px; margin-top: 18px; }
+.bubble .yn div { position: relative; flex: 1; text-align: center; border-radius: 18px; padding: 14px; font-size: 32px; background: var(--mint); color: #fff; }
+.bubble .yn div + div { background: #efe6da; color: var(--ink); }
+.bubble.thinking { color: #8a8378; }
+
+/* 아래: 이지가 하는 일 7가지 */
+.prog { position: absolute; left: 0; right: 0; bottom: 48px; display: flex; justify-content: center; gap: 14px; }
+.prog i { font-style: normal; font-size: 23px; font-weight: 700; color: #b3a593; border: 2px solid #eadbc8; background: #fffdf9; border-radius: 999px; padding: 9px 20px;
+  transition: .4s; }
+.prog i.on { color: var(--mint-d); border-color: #9fd9c8; }
+.prog i.now { background: var(--mint); border-color: var(--mint); color: #fff; }
+
 /* 손가락(누르는 위치) */
-.finger { position: absolute; left: 1700px; top: 1000px; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%;
-  background: rgb(255 216 77 / .55); border: 3px solid #fff; box-shadow: 0 4px 16px rgb(0 0 0 / .4); z-index: 20; pointer-events: none;
+.finger { position: absolute; left: 1700px; top: 1000px; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%;
+  background: rgb(255 216 77 / .6); border: 4px solid #fff; box-shadow: 0 4px 16px rgb(0 0 0 / .4); z-index: 20; pointer-events: none;
   opacity: 0; transition: opacity .3s, scale .12s; }
 .finger.show { opacity: 1; }
 .finger.down { scale: .7; }
-.ripple { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 4px solid #ffd84d;
+.ripple { position: absolute; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; border: 5px solid #ffd84d;
   z-index: 19; pointer-events: none; animation: ripple .6s ease-out forwards; }
 @keyframes ripple { to { transform: scale(2.6); opacity: 0; } }
 
@@ -152,40 +186,35 @@ body.playing { cursor: none; }
 <body>
 <div class="viewport"><div id="stage">
   <section class="scene" id="demo">
-    <iframe id="kframe" title="하루커피 키오스크"></iframe>
-    <div class="panel">
-      <div class="guest" id="guest"><small>🎤 손님</small><div class="say" id="guestSay"></div></div>
-      <div class="checks">
-        <h3>이지가 하는 일</h3>
-        <div class="ck" data-k="goal"><i>✓</i>🎯 한 번 말하면 주문을 기억</div>
-        <div class="ck" data-k="step"><i>✓</i>👆 화면마다 다음 버튼 하나만</div>
-        <div class="ck" data-k="mismatch"><i>✓</i>⚠️ 말씀과 다른 선택 바로잡기</div>
-        <div class="ck" data-k="stuck"><i>✓</i>🙋 막히면 “대신 눌러 드릴까요?”</div>
-        <div class="ck" data-k="upsell"><i>✓</i>➕ 끼워 팔기 창 알려 주기</div>
-        <div class="ck" data-k="membership"><i>✓</i>⭐ 적립 혜택 안내</div>
-        <div class="ck" data-k="price"><i>✓</i>🧾 결제 전 주문 확인</div>
-      </div>
+    <div class="cap" id="cap"><div class="no" id="capNo"></div><div class="txt" id="capTxt"></div></div>
+    <div class="kbox">
+      <div class="khead">☕ HARU COFFEE <small>하루커피</small><span class="timer">⏱ 90초</span></div>
+      <div class="kbody" id="kbody"></div>
     </div>
     <div class="skip" id="skip">⏩ 20초 동안 아무것도 누르지 않음</div>
-    <div class="band">
-      <div class="no" id="bandNo"></div>
-      <div class="txt" id="bandTxt"></div>
-      <div class="note">실제 키오스크·도우미 화면 그대로<br />이지의 대사는 프롬프트 규칙에 맞춰 미리 정한 문장</div>
+    <div class="goal" id="goal"><small>🎯 주문할 것</small><span id="goalTxt"></span></div>
+    <div class="talk">
+      <div class="guest" id="guest"><small>🎤 손님</small><span id="guestSay"></span></div>
+      <div class="ezy"><div class="who" id="who"></div><div class="bubble" id="bubble"></div></div>
+    </div>
+    <div class="prog" id="prog">
+      <i data-k="goal">🎯 주문 기억</i><i data-k="step">👆 다음 버튼 하나</i><i data-k="mismatch">⚠️ 실수 바로잡기</i><i data-k="stuck">🙋 대신 눌러 드릴까요?</i>
+      <i data-k="upsell">➕ 끼워 팔기 안내</i><i data-k="membership">⭐ 적립 안내</i><i data-k="price">🧾 결제 전 확인</i>
     </div>
     <div class="finger" id="finger"></div>
   </section>
 </div></div>
 
 <div id="start"><div><b>▶ 클릭해서 시작</b>
-  <span>스페이스 재생/정지 · ←/→ 장면 이동 · R 처음부터 · F 전체화면 · V 목소리 켜기/끄기</span>
+  <span>스페이스 재생/정지 · ←/→ 장면 이동 · R 처음부터 · F 전체화면 · V 목소리 · M 배경음악</span>
   <div class="voice" id="voiceInfo">목소리 확인 중…</div></div></div>
 <div class="controls" id="controls">
-  <button id="btnPlay">⏸</button><div class="dots" id="dots"></div><button id="btnVoice">🔊</button><button id="btnFull">⛶</button>
+  <button id="btnPlay">⏸</button><div class="dots" id="dots"></div><button id="btnVoice">🔊</button><button id="btnBgm">🎵</button><button id="btnFull">⛶</button>
 </div>
 
 <script src="/ext/content/cat.js"></script>
 <script>
-// 파일을 더블클릭해서(file://) 열었거나 서버가 꺼져 있으면, 키오스크와 이지를 불러올 수 없음 → 방법을 알려 주고 멈춤
+// 파일을 더블클릭해서(file://) 열었거나 서버가 꺼져 있으면, 이지와 메뉴 사진을 불러올 수 없음 → 방법을 알려 주고 멈춤
 if (location.protocol === "file:" || !window.EK?.cat) {
   document.getElementById("start").innerHTML = `<div><b>⚠️ 서버 주소로 열어 주세요</b>
     <span>이 파일은 더블클릭으로는 재생되지 않습니다.<br />
@@ -203,75 +232,28 @@ addEventListener("resize", fit);
 fit();
 
 document.head.insertAdjacentHTML("beforeend", `<style>${EK.cat.css}</style>`);
-const catHTML = (cls = "idle") => `<div class="hero-cat"><button class="cat ${cls}" tabindex="-1">${EK.cat.svg}<span class="tag">이지</span></button></div>`;
-// 판넬 사진: 아래 장치부(카드 투입구 등)는 잘라서 화면만 보여 줌
-const shot = (file) => `<div class="shot"><img src="/photos/${encodeURIComponent(file)}" alt="" /></div>`;
-const corner = `<div class="corner"><b>이지키오스크</b>팀 세미콜론</div>`;
+const catHTML = (cls = "idle") => `<button class="cat ${cls}" tabindex="-1">${EK.cat.svg}<span class="tag">이지</span></button>`;
+const img = (id) => `/cafe/img/${id}.webp`;
 
 // ── 장면 ─────────────────────────────────────────
 const SCENES = [
-  { key: "intro", dark: true, dur: 5.5, html: `<div class="hero">
-      <div class="eyebrow">TEAM SEMICOLON · 자기설계교과</div>
-      <h1>키오스크 앞에서<br /><span class="accent">멈춰 서는</span> 어르신들</h1>
-      <p>고령층을 위한 음성 AI 기반 키오스크 주문 안내 시스템</p></div>` },
-
-  { key: "problem", dur: 9, html: `${corner}<div class="split">${shot("6_옵션화면_난이도예시.png")}<div>
-      <div class="title">실제 매장 키오스크는<br />이렇게 <span class="accent">어렵습니다</span></div>
-      <div class="rows">
-        <div class="row" style="animation-delay:.6s"><span class="k">HOT · ICE</span><span class="v">영어·외래어로 적힌 선택지</span></div>
-        <div class="row" style="animation-delay:1.1s"><span class="k">필수 선택</span><span class="v">안 고르면 다음으로 못 넘어감</span></div>
-        <div class="row" style="animation-delay:1.6s"><span class="k">+ 담기</span><span class="v">크게 권하고, ‘안 살래요’는 작게</span></div>
-        <div class="row" style="animation-delay:2.1s"><span class="k">⏱ 90초</span><span class="v">시간이 지나면 처음 화면으로</span></div>
-      </div></div></div>` },
-
-  { key: "approach", dark: true, dur: 7, html: `<div class="hero">${catHTML("idle mood-wave")}
-      <h1 style="font-size:96px">기계는 그대로.<br />그 위에 <span class="accent">이지</span>를 덮습니다.</h1>
-      <p>크롬 확장 프로그램 하나 · 키오스크 코드는 한 줄도 고치지 않습니다</p></div>` },
-
-  { key: "flow", dur: 8, html: `${corner}<div class="flow"><div class="title">“도와줘” 한마디면</div><div class="steps">
-      <div class="step" style="animation-delay:.4s"><div class="ic">🎤</div><b>듣기</b><span>“도와줘”·“이지야”<br />음성 인식</span></div><div class="arrow" style="animation-delay:.8s">→</div>
-      <div class="step" style="animation-delay:1s"><div class="ic">👀</div><b>화면 읽기</b><span>버튼·글자·창을<br />그때그때 찾아냄</span></div><div class="arrow" style="animation-delay:1.4s">→</div>
-      <div class="step" style="animation-delay:1.6s"><div class="ic">🧠</div><b>AI 판단</b><span>목표를 향한<br />다음 한 단계</span></div><div class="arrow" style="animation-delay:2s">→</div>
-      <div class="step" style="animation-delay:2.2s"><div class="ic">🔊</div><b>쉬운 말 + 👆</b><span>음성 안내와<br />버튼 표시</span></div>
-    </div><div class="more">막히면 먼저 말을 걸고, <b>“대신 눌러 드릴까요?”</b></div></div>` },
-
-  { key: "demo-title", dark: true, dur: 5, html: `<div class="hero">
+  { key: "demo-title", dur: 4.5, html: `<div class="hero">
       <div class="eyebrow">DEMO · 하루커피 키오스크</div>
-      <h1 style="font-size:104px">“아이스 아메리카노<br />하나 주세요”</h1>
-      <p>광고 화면 · 영어 표기 · 끼워 팔기 창 · 포인트 적립 · 90초 시간 제한</p>
-      <div class="note">실제 키오스크와 도우미 화면을 띄우고, 이지의 대사는 프롬프트 규칙에 맞춰 미리 정해 재생합니다</div></div>` },
+      <h1>“아이스 아메리카노<br />하나 주세요”</h1>
+      <p>영어 표기 · 필수 선택 · 끼워 팔기 창 · 포인트 적립 · 시간 제한</p>
+      <div class="note">키오스크 화면은 단계마다 필요한 부분만 크게 옮겼고, 이지의 대사는 프롬프트 규칙에 맞춰 미리 정했습니다</div></div>` },
 
   { key: "demo", run: demoRun },
 
-  { key: "five", dur: 8, html: `${corner}<div class="five">
-      <div class="title">같은 도우미 코드로, <span class="accent">키오스크 5종</span></div>
-      <div class="tiles">${[
-        ["1_햄버거.png", "햄버거 주문", "상업"], ["2_카페.png", "카페", "상업 · 어려운 난이도"], ["3_무인민원발급기.png", "무인민원발급기", "행정"],
-        ["4_병원접수.png", "병원 접수", "의료"], ["5_영화관.png", "영화 예매", "문화"],
-      ].map(([f, n, s], i) => `<div class="tile" style="animation-delay:${0.4 + i * 0.35}s">${shot(f)}<b>${n}</b><span>${s}</span></div>`).join("")}</div></div>` },
-
-  { key: "code", dark: true, dur: 8, html: `<div class="code">
-      <div class="term"><span class="p">$</span> grep -rniE "burger|cafe|gov|hospital|cinema|햄버거|카페|민원|병원|영화" extension/<br />
-        <span class="out">(결과 없음)</span></div>
-      <h2>도우미 코드 속 키오스크별 분기 <span class="accent">0개</span></h2>
-      <p>처음 보는 화면도 버튼·글자·창을 그때그때 읽어서 판단합니다</p></div>` },
-
-  { key: "hospital", dur: 7, html: `${corner}<div class="split">${shot("9_이지가_안내하는_화면_병원.png")}<div>
-      <div class="title">개발 후반에 추가한<br /><span class="accent">병원 접수기</span>에도</div>
-      <div class="rows">
-        <div class="row" style="animation-delay:.8s"><span class="k">수정한 코드</span><span class="v">0줄 — 햄버거 키오스크와 같은 도우미</span></div>
-        <div class="row" style="animation-delay:1.3s"><span class="k">확장 영역</span><span class="v">주문 → 행정 · 의료 · 문화</span></div>
-      </div></div></div>` },
-
-  { key: "outro", dark: true, dur: 8, html: `<div class="hero">${catHTML("idle mood-happy")}
-      <h1 style="font-size:96px">기계를 바꾸지 않아도,<br />어르신 곁에 <span class="accent">이지</span>가.</h1>
+  { key: "outro", dur: 5, html: `<div class="hero"><div class="hero-cat">${catHTML("idle mood-happy")}</div>
+      <h1 style="font-size:92px">기계를 바꾸지 않아도,<br />어르신 곁에 <span class="accent">이지</span>가.</h1>
       <p>팀 세미콜론 · 강민혜 · 곽재원 · 김민지 · 김민성 &nbsp;|&nbsp; 지도교수 최언숙</p></div>` },
 ];
 
 for (const s of SCENES) {
   if (s.run) continue;
   const el = document.createElement("section");
-  el.className = `scene${s.dark ? " dark" : ""}`;
+  el.className = "scene";
   el.dataset.key = s.key;
   stage.insertBefore(el, $("#demo"));
   s.el = el;
@@ -314,11 +296,11 @@ async function tween(ms, fn) {
 
 async function go(i) {
   i = Math.max(0, Math.min(SCENES.length - 1, i));
+  if (i === 0) bgmStart(); // 처음부터 재생하면 음악도 처음부터
   runId++;
   const my = runId;
   stopSpeech();
   if (current >= 0) SCENES[current].el.classList.remove("on");
-  if (SCENES[current]?.key === "demo" && SCENES[i].key !== "demo") $("#kframe").src = "about:blank";
   current = i;
   const s = SCENES[i];
   if (s.html) s.el.innerHTML = s.html; // 다시 넣어서 애니메이션을 처음부터
@@ -329,6 +311,7 @@ async function go(i) {
     if (s.run) await s.run();
     else await sleep(s.dur * 1000);
     if (my === runId && i < SCENES.length - 1) go(i + 1);
+    else if (my === runId) bgmLevel(0, 3); // 마지막 장면이 끝나면 음악을 천천히 줄임
   } catch (e) {
     if (e !== ABORT) console.error(e);
   }
@@ -340,7 +323,7 @@ function setPaused(p) {
   $("#btnPlay").textContent = p ? "▶" : "⏸";
   if (audio) p ? audio.pause() : audio.play().catch(() => {});
   if ("speechSynthesis" in window) p ? speechSynthesis.pause() : speechSynthesis.resume();
-  if (frameWin) p ? frameWin.document.getAnimations?.().forEach((a) => a.pause()) : frameWin.document.getAnimations?.().forEach((a) => a.play());
+  if (bgm.ctx) p ? bgm.ctx.suspend() : bgm.ctx.resume();
   showControls();
 }
 
@@ -369,7 +352,7 @@ function stopSpeech() {
 }
 /** 소리 내어 읽고, 끝나면 돌아옴. 목소리가 없으면 글자 길이만큼 기다림 */
 async function speak(text) {
-  const minMs = 1000 + text.length * 95;
+  const minMs = 800 + text.length * 90;
   if (!voiceOn || voiceMode === "off") return sleep(minMs);
   let done = false;
   if (voiceMode === "server") {
@@ -380,7 +363,7 @@ async function speak(text) {
     const u = new SpeechSynthesisUtterance(text);
     u.voice = koVoice;
     u.lang = "ko-KR";
-    u.rate = 1.0;
+    u.rate = 1.05;
     u.onend = u.onerror = () => (done = true);
     speechSynthesis.speak(u);
   }
@@ -394,247 +377,391 @@ async function speak(text) {
   audio = null;
 }
 
-// ── 키오스크 시연 ─────────────────────────────────
-let frameWin = null, ov = null, mouthOn = false;
-(function mouth(t) {
-  if (mouthOn && ov && !paused) ov.setMouth(0.35 + 0.5 * Math.abs(Math.sin(t / 95)));
-  requestAnimationFrame(mouth);
-})(0);
-
-function loadScript(doc, src) {
-  return new Promise((resolve, reject) => {
-    const s = doc.createElement("script");
-    s.src = src;
-    s.onload = resolve;
-    s.onerror = reject;
-    doc.head.appendChild(s);
-  });
+// ── 배경음악: 외부 음원 없이 Web Audio 로 직접 연주 ─────────
+// C–Am–F–G 를 반복하는 잔잔한 곡: 부드러운 패드 + 마림바 같은 아르페지오 + 베이스 + 아주 작은 셰이커
+const bgm = { ctx: null, out: null, mix: null, lp: null, noise: null, on: true, timer: null, step: 0, t: 0, base: 0.85, ducked: false };
+const BGM_STEP = 60 / 92 / 2; // 8분음표 (92 BPM)
+const CHORDS = [[48, 64, 67, 72], [45, 64, 69, 72], [41, 65, 69, 72], [43, 62, 67, 71]]; // [베이스, 화음 세 음]
+const ARP = [1, 2, 3, 2, 1, 2, 3, 2];
+const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+function bgmTone(type, freq, t, dur, vol, dest = bgm.mix) {
+  const c = bgm.ctx, o = c.createOscillator(), g = c.createGain();
+  o.type = type;
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(dest);
+  o.start(t);
+  o.stop(t + dur + 0.05);
+}
+function bgmPad(chord, t, dur) {
+  const c = bgm.ctx;
+  for (const m of chord.slice(1)) for (const detune of [-7, 7]) {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = "sawtooth";
+    o.frequency.value = hz(m - 12);
+    o.detune.value = detune;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.011, t + 0.6);
+    g.gain.setValueAtTime(0.011, t + dur - 0.3);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.2);
+    o.connect(g).connect(bgm.lp);
+    o.start(t);
+    o.stop(t + dur + 0.3);
+  }
+}
+function bgmShaker(t) {
+  const c = bgm.ctx, src = c.createBufferSource(), hp = c.createBiquadFilter(), g = c.createGain();
+  src.buffer = bgm.noise;
+  hp.type = "highpass";
+  hp.frequency.value = 7000;
+  g.gain.setValueAtTime(0.018, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+  src.connect(hp).connect(g).connect(bgm.mix);
+  src.start(t);
+  src.stop(t + 0.08);
+}
+function bgmTick() {
+  while (bgm.t < bgm.ctx.currentTime + 0.25) {
+    const ch = CHORDS[Math.floor(bgm.step / 8) % 4], k = bgm.step % 8, t = bgm.t;
+    if (k === 0) bgmPad(ch, t, BGM_STEP * 8);
+    if (k === 0 || k === 5) bgmTone("triangle", hz(ch[0]), t, 0.55, 0.16);
+    bgmTone("sine", hz(ch[ARP[k]]), t, 0.5, 0.06);
+    bgmTone("triangle", hz(ch[ARP[k]] + 12), t, 0.14, 0.012);
+    if (k % 2 === 1) bgmShaker(t);
+    bgm.step++;
+    bgm.t += BGM_STEP;
+  }
+}
+function bgmStart() {
+  if (!bgm.ctx) {
+    const c = (bgm.ctx = new AudioContext());
+    bgm.out = c.createGain();
+    bgm.out.gain.value = 0;
+    bgm.out.connect(c.destination);
+    const comp = c.createDynamicsCompressor();
+    comp.connect(bgm.out);
+    bgm.mix = c.createGain();
+    bgm.mix.connect(comp);
+    bgm.lp = c.createBiquadFilter();
+    bgm.lp.type = "lowpass";
+    bgm.lp.frequency.value = 900;
+    bgm.lp.connect(bgm.mix);
+    bgm.noise = c.createBuffer(1, c.sampleRate * 0.1, c.sampleRate);
+    const d = bgm.noise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  bgm.ctx.resume();
+  bgm.step = 0;
+  bgm.t = bgm.ctx.currentTime + 0.1;
+  clearInterval(bgm.timer);
+  bgm.timer = setInterval(bgmTick, 60);
+  bgm.out.gain.cancelScheduledValues(bgm.ctx.currentTime);
+  bgm.out.gain.setValueAtTime(0, bgm.ctx.currentTime);
+  bgm.ducked = false;
+  bgmLevel(bgm.on ? bgm.base : 0, 2);
+}
+/** 음악 크기를 sec 초에 걸쳐 v 로 */
+function bgmLevel(v, sec = 0.4) {
+  if (!bgm.ctx) return;
+  const g = bgm.out.gain, now = bgm.ctx.currentTime;
+  g.cancelScheduledValues(now);
+  g.setValueAtTime(g.value, now);
+  g.linearRampToValueAtTime(v, now + sec);
+}
+/** 이지가 말하는 동안 음악을 줄임 */
+function bgmDuck(on) {
+  bgm.ducked = on;
+  if (bgm.on) bgmLevel(bgm.base * (on ? 0.4 : 1), on ? 0.25 : 0.8);
+}
+function toggleBgm() {
+  bgm.on = !bgm.on;
+  bgmLevel(bgm.on ? bgm.base * (bgm.ducked ? 0.4 : 1) : 0, 0.4);
+  $("#btnBgm").textContent = bgm.on ? "🎵" : "🔕";
 }
 
-function band(no, html) {
-  $("#bandNo").textContent = no ?? "";
-  const t = $("#bandTxt");
-  t.innerHTML = html;
-  t.classList.remove("in");
-  void t.offsetWidth;
-  t.classList.add("in");
+// ── 시연: 키오스크 화면 조각 ───────────────────────
+const KB = $("#kbody");
+const kid = (id) => KB.querySelector(`[data-id="${id}"]`);
+const FRAG = {
+  menu: (cat) => `<div class="menu">
+      <div class="side">${[["best", "추천"], ["coffee", "커피"], ["latte", "라떼"], ["dessert", "디저트"]]
+        .map(([id, n]) => `<div class="kbtn ${cat === id ? "sel" : ""}" data-id="${id}">${n}</div>`).join("")}</div>
+      <div class="cards">${(cat === "coffee"
+        ? [["americano", "아메리카노", "3,500원"], ["cafelatte", "카페라떼", "4,300원"]]
+        : [["pumpkin", "단호박 라떼", "5,200원"], ["vanilla", "바닐라 라떼", "4,800원"]])
+        .map(([id, n, p]) => `<div class="card" data-id="${id}"><img src="${img(id)}" alt="" /><b>${n}</b><span>${p}</span></div>`).join("")}</div>
+    </div>`,
+  option: () => `
+      <div class="khero"><img src="${img("americano")}" alt="" /><div><b>아메리카노</b><span>Americano · 3,500원</span></div></div>
+      <div class="klabel">온도<span class="req">필수</span></div>
+      <div class="krow"><div class="kbtn" data-id="hot">HOT</div><div class="kbtn" data-id="ice">ICE</div></div>
+      <div class="klabel">사이즈<span class="req">필수</span></div>
+      <div class="krow"><div class="kbtn" data-id="R">Regular</div><div class="kbtn" data-id="L">Large<small>+500원</small></div><div class="kbtn" data-id="XL">X-Large<small>+1,000원</small></div></div>
+      <div class="kbtn yellow off" data-id="add">주문 담기</div>`,
+  upsell: () => `
+      <div class="ktitle">함께 드시면 더 맛있어요 😋</div>
+      <div class="ksub">지금 디저트를 함께 주문하시면 <b>500원 할인</b></div>
+      <div class="ups" data-id="list">${[["croffle", "크로플"], ["cheesecake", "치즈케이크"], ["saltbread", "소금빵"]]
+        .map(([id, n]) => `<div class="up"><img src="${img(id)}" alt="" /><b>${n}</b><span>+ 담기</span></div>`).join("")}</div>
+      <div class="kbtn small" data-id="skip">추가하지 않을래요</div>`,
+  point: () => `
+      <div class="ktitle">포인트를 적립하시겠어요?</div>
+      <div class="ksub">휴대폰 번호를 입력하시면 결제 금액의 5%가 적립됩니다</div>
+      <div class="pnum">010 - ____ - ____</div>
+      <div class="pad" data-id="pad">${["1", "2", "3", "4", "5", "6", "7", "8", "9", "지움", "0", "←"].map((n) => `<div>${n}</div>`).join("")}</div>
+      <div class="kbtn small" data-id="ptskip">적립 안 함</div>`,
+  pay: () => `
+      <div class="ktitle">결제</div>
+      <div class="sum" data-id="sum">
+        <div class="line"><div>아이스 아메리카노<small>ICE · Regular · 포장</small></div><div>1잔 3,500원</div></div>
+        <div class="line tot"><div>합계</div><div>3,500원</div></div>
+      </div>
+      <div class="klabel">결제 수단</div>
+      <div class="krow"><div class="kbtn" data-id="card">💳 카드</div><div class="kbtn">📱 간편결제</div><div class="kbtn">🎟 쿠폰</div></div>`,
+  done: () => `<div class="done kbody-in">
+      <div class="ok">✓</div>
+      <div class="ktitle" style="margin-top:26px">주문이 완료되었습니다</div>
+      <div class="num">주문번호<b>027</b>음료가 준비되면 번호로 불러 드려요</div></div>`,
+};
+function frag(name, ...args) {
+  KB.innerHTML = FRAG[name](...args);
+  KB.classList.remove("in");
+  void KB.offsetWidth;
+  KB.classList.add("in");
 }
-function mark(k) {
-  for (const el of document.querySelectorAll(".ck")) el.classList.remove("now");
-  const el = $(`.ck[data-k="${k}"]`);
+function hl(...ids) {
+  for (const el of KB.querySelectorAll(".hl")) el.classList.remove("hl");
+  for (const id of ids) kid(id)?.classList.add("hl");
+}
+function sel(id, on = true) { kid(id)?.classList.toggle("sel", on); }
+
+// ── 시연: 자막 · 대화 · 진행 ───────────────────────
+function cap(no, html) {
+  $("#capNo").textContent = no ?? "";
+  $("#capTxt").innerHTML = html;
+  const c = $("#cap");
+  c.classList.remove("in");
+  void c.offsetWidth;
+  c.classList.add("in");
+}
+function prog(k) {
+  for (const el of document.querySelectorAll(".prog i")) el.classList.remove("now");
+  const el = $(`.prog i[data-k="${k}"]`);
   el.classList.add("on", "now");
 }
+function goal(text) {
+  $("#goalTxt").textContent = text;
+  $("#goal").classList.toggle("show", !!text);
+}
+
+let cat = null, mouthOn = false, moodTimer;
+(function mouth(t) {
+  if (mouthOn && cat && !paused) cat.style.setProperty("--mouth", (0.35 + 0.5 * Math.abs(Math.sin(t / 95))).toFixed(2));
+  requestAnimationFrame(mouth);
+})(0);
+function catState(s) { cat.classList.remove("idle", "listening", "thinking", "speaking"); cat.classList.add(s); }
+function mood(m, ms = 3000) {
+  clearTimeout(moodTimer);
+  cat.classList.remove("mood-happy", "mood-worried", "mood-surprised", "mood-wave");
+  if (m) { cat.classList.add(`mood-${m}`); moodTimer = setTimeout(() => mood(null), ms); }
+}
+function cheer() { cat.classList.remove("cheer"); void cat.offsetWidth; cat.classList.add("cheer"); mood("wave", 2200); }
 
 const finger = { x: 1700, y: 1000 };
-/** 손가락이 버튼으로 가서 누름 (키오스크 화면 좌표 = 무대 좌표: iframe 이 무대 왼쪽 위에 붙어 있음) */
+/** 손가락이 버튼으로 가서 누름 */
 async function tap(el) {
   const f = $("#finger");
+  const sr = stage.getBoundingClientRect(), sc = sr.width / 1920;
   const r = el.getBoundingClientRect();
-  const to = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  const to = { x: (r.left + r.width / 2 - sr.left) / sc, y: (r.top + r.height / 2 - sr.top) / sc };
   const from = { ...finger };
   f.classList.add("show");
-  await tween(750, (k) => {
+  await tween(600, (k) => {
     finger.x = from.x + (to.x - from.x) * k;
     finger.y = from.y + (to.y - from.y) * k;
     f.style.left = `${finger.x}px`;
     f.style.top = `${finger.y}px`;
   });
-  await sleep(150);
+  await sleep(120);
   f.classList.add("down");
+  el.classList.add("pressed");
   const rp = document.createElement("div");
   rp.className = "ripple";
   rp.style.left = `${to.x}px`;
   rp.style.top = `${to.y}px`;
   $("#demo").appendChild(rp);
   setTimeout(() => rp.remove(), 700);
-  ov.clearHighlights();
-  // 실제 터치처럼: pointerdown(키오스크의 시간 제한이 다시 셈) → click
-  el.dispatchEvent(new frameWin.PointerEvent("pointerdown", { bubbles: true, composed: true }));
-  el.click();
+  hl();
   await sleep(160);
   f.classList.remove("down");
-  await sleep(500);
+  el.classList.remove("pressed");
+  await sleep(300);
   f.classList.remove("show");
 }
 
-/** 손님이 말함: 오른쪽 말 상자 + 말풍선에 글자가 들어오듯 */
+/** 손님이 말함: 글자가 들어오듯 */
 async function guest(text) {
-  const g = $("#guest"), say = $("#guestSay");
-  g.classList.add("show");
+  $("#bubble").classList.remove("show");
+  const say = $("#guestSay");
   say.textContent = "";
-  ov.setStatus("question");
+  $("#guest").classList.add("show");
+  catState("listening");
   for (let i = 1; i <= text.length; i++) {
     say.textContent = text.slice(0, i);
-    ov.showUserSpeech(text.slice(0, i));
-    await sleep(70);
+    await sleep(55);
   }
-  await sleep(700);
+  await sleep(450);
 }
+const hideGuest = () => $("#guest").classList.remove("show");
 
-/** 이지가 말함: 하이라이트 + 말풍선 + 목소리 + 입 모양 */
-async function ezy(text, { targets = [], alert, user = "", cheer, mood, after = 900 } = {}) {
-  targets = targets.filter(Boolean);
-  if (cheer) { ov.cheer(); ov.setMood("wave", 2200); }
-  if (mood) ov.setMood(mood, 3500);
-  ov.highlight(targets);
-  ov.placeFor(targets);
-  ov.setStatus("wake");
-  ov.say(text, { alert, user });
-  ov.setSpeaking(true);
+/** 이지가 말함: 말풍선 + 목소리 + 입 모양 */
+async function ezy(text, { badge, yn, m, cheer: ch, after = 550 } = {}) {
+  const b = $("#bubble");
+  b.classList.remove("thinking");
+  b.innerHTML = (badge ? `<div class="badge ${badge[1] ?? ""}">${badge[0]}</div><br />` : "") + text
+    + (yn ? `<div class="yn"><div class="yes">네, 눌러 주세요</div><div>아니요</div></div>` : "");
+  b.classList.remove("show");
+  void b.offsetWidth;
+  b.classList.add("show");
+  if (ch) cheer();
+  if (m) mood(m, 3500);
+  catState("speaking");
   mouthOn = true;
+  bgmDuck(true);
   try {
     await speak(text);
   } finally {
+    bgmDuck(false);
     mouthOn = false;
-    ov.setSpeaking(false);
-    ov.setMouth(0);
+    catState("idle");
+    cat.style.setProperty("--mouth", 0);
   }
   await sleep(after);
 }
 
 async function demoRun() {
   // 초기화
-  band("", "");
-  $("#guest").classList.remove("show");
+  $("#who").innerHTML = catHTML("idle");
+  cat = $("#who .cat");
+  $("#bubble").classList.remove("show");
+  hideGuest();
+  goal("");
   $("#skip").classList.remove("show");
-  for (const el of document.querySelectorAll(".ck")) el.classList.remove("on", "now");
+  for (const el of document.querySelectorAll(".prog i")) el.classList.remove("on", "now");
   $("#finger").classList.remove("show");
   Object.assign(finger, { x: 1700, y: 1000 });
-
-  // 실제 키오스크를 그대로 띄우고, 실제 도우미 화면(그림·말풍선·하이라이트)을 올림
-  const frame = $("#kframe");
-  const loaded = new Promise((r) => (frame.onload = r));
-  frame.src = `/cafe/?demo=${Date.now()}`;
-  await Promise.race([loaded, sleep(15000)]);
-  frameWin = frame.contentWindow;
-  const doc = frame.contentDocument;
-  frameWin.chrome ??= {}; // overlay.js 의 설정 저장(chrome.storage)은 확장 프로그램 밖에서는 건너뜀
-  for (const f of ["screen-reader", "cat", "overlay"]) await loadScript(doc, `/ext/content/${f}.js`);
-  const EKf = frameWin.EK;
-  ov = EKf.overlay;
-  ov.init({ onCatClick() {} });
-  EKf.readScreen(); // 키오스크 옆 빈 공간을 찾아 고양이를 둠
-  const q = (s) => doc.querySelector(s);
-  const qa = (s) => [...doc.querySelectorAll(s)];
+  frag("menu", "best");
+  cap("", "메뉴 화면 앞에서 멈춘 어르신");
   await sleep(1800);
 
-  // 광고 화면 → 메뉴
-  band("", "광고 화면을 눌러 주문을 시작했지만…");
-  await tap(q(".attract"));
-  EKf.readScreen();
-  await sleep(1600);
-
   // ① 도와줘 → 목표 기억
-  band(1, "모를 땐 <em>“도와줘”</em> 한마디");
-  await guest("도와줘");
-  ov.setMood("surprised", 800);
-  await ezy("네, 말씀하세요.", { user: "도와줘", after: 300 });
-  await guest("아이스 아메리카노 하나 주세요");
-  ov.setStatus("thinking");
-  ov.say("잠시만요…", { user: "아이스 아메리카노 하나 주세요" });
-  await sleep(1300);
-  ov.setGoal("아이스 아메리카노 1잔");
-  mark("goal");
-  band(1, "한 번 말하면 <em>주문을 기억</em>합니다");
-  await ezy("화면 왼쪽 '커피'를 눌러 주세요.", { targets: [q('.side-item[data-arg="coffee"]')], user: "아이스 아메리카노 하나 주세요" });
-  await tap(q('.side-item[data-arg="coffee"]'));
-  $("#guest").classList.remove("show");
+  cap(1, "모를 땐 <em>“도와줘”</em> 한마디");
+  await guest("도와줘, 아이스 아메리카노 하나 주세요");
+  catState("thinking");
+  const b = $("#bubble");
+  b.textContent = "잠시만요…";
+  b.classList.add("show", "thinking");
+  await sleep(900);
+  goal("아이스 아메리카노 1잔");
+  prog("goal");
+  cap(1, "한 번 말하면 <em>주문을 기억</em>합니다");
+  hl("coffee");
+  await ezy("왼쪽 '커피'를 눌러 주세요.");
+  await tap(kid("coffee"));
+  frag("menu", "coffee");
+  hideGuest();
 
   // ② 화면이 바뀌면 묻지 않아도 다음 단계
-  await sleep(500);
-  mark("step");
-  band(2, "화면이 바뀌면 <em>묻지 않아도</em> 다음 버튼 하나만");
-  await ezy("'아메리카노'를 눌러 주세요.", { targets: [q('.card[data-arg="americano"]')] });
-  await tap(q('.card[data-arg="americano"]'));
-  await sleep(500);
-  await ezy("아까 차가운 걸로 하신다고 하셨죠? 차가운 'ICE'를 눌러 주세요.", { targets: [q('.chip[data-act="temp"][data-arg="ICE"]')] });
+  await sleep(300);
+  prog("step");
+  cap(2, "화면이 바뀌면 <em>묻지 않아도</em> 다음 버튼 하나만");
+  hl("americano");
+  await ezy("'아메리카노'를 눌러 주세요.");
+  await tap(kid("americano"));
+  frag("option");
+  await sleep(300);
+  hl("ice");
+  await ezy("차가운 'ICE'를 눌러 주세요.", { after: 200 });
 
   // ③ 실수로 HOT → 바로잡기
-  band(3, "실수로 뜨거운 <em>HOT</em>을 눌렀다면?");
-  await tap(q('.chip[data-act="temp"][data-arg="HOT"]'));
+  cap(3, "실수로 뜨거운 <em>HOT</em>을 눌렀다면?");
+  await tap(kid("hot"));
+  sel("hot");
   await sleep(400);
-  mark("mismatch");
-  band(3, "말씀과 다른 선택은 <em>바로 알려 드립니다</em>");
-  await ezy("아이스로 하신다고 하셨는데 지금 뜨거운 'HOT'이 눌려 있어요. 오른쪽 차가운 'ICE'를 눌러 주세요.", {
-    targets: [q('.chip[data-act="temp"][data-arg="ICE"]')], alert: "mismatch", mood: "worried",
-  });
-  await tap(q('.chip[data-act="temp"][data-arg="ICE"]'));
-  await sleep(500);
-  mark("step");
-  band(2, "말하지 않은 것은 <em>손님이 고르게</em>");
-  await ezy("컵 크기를 골라 주세요. 'Regular'가 기본 크기예요.", { targets: qa('.chip[data-act="size"]') });
-  await tap(q('.chip[data-act="size"][data-arg="R"]'));
-  await sleep(500);
-  await ezy("샷이나 시럽은 안 고르셔도 돼요. 아래 '주문 담기'를 눌러 주세요.", { targets: [q(".add-btn")] });
+  prog("mismatch");
+  cap(3, "말씀과 다른 선택은 <em>바로 알려 드립니다</em>");
+  hl("ice");
+  await ezy("아이스라고 하셨는데 뜨거운 'HOT'이 눌렸어요. 'ICE'를 눌러 주세요.", { badge: ["⚠️ 말씀하신 것과 달라요"], m: "worried" });
+  await tap(kid("ice"));
+  sel("hot", false);
+  sel("ice");
+  await sleep(300);
+  prog("step");
+  cap(2, "말하지 않은 것은 <em>손님이 고르게</em>");
+  hl("R", "L", "XL");
+  await ezy("컵 크기를 골라 주세요.");
+  await tap(kid("R"));
+  sel("R");
+  kid("add").classList.remove("off");
+  await sleep(300);
+  hl("add");
+  await ezy("아래 '주문 담기'를 눌러 주세요.");
 
   // ④ 막힘 → 대신 눌러 드릴까요?
-  band(4, "멈춰 계시면 <em>먼저 말을 겁니다</em>");
-  ov.collapseLater(0);
+  cap(4, "멈춰 계시면 <em>먼저 말을 겁니다</em>");
+  $("#bubble").classList.remove("show");
   $("#skip").classList.add("show");
-  await sleep(2600);
+  await sleep(1800);
   $("#skip").classList.remove("show");
-  mark("stuck");
-  await ezy("다 고르셨어요. 아래 '주문 담기'만 누르시면 돼요. 제가 대신 눌러 드릴까요?", { targets: [q(".add-btn")], cheer: true, after: 200 });
-  ov.setStatus("confirm");
-  const confirmed = ov.askConfirm();
-  await sleep(1200);
-  const yes = doc.getElementById(ov.HOST_ID).shadowRoot.querySelector(".yes");
-  band(4, "<em>“네”</em>라고 하실 때만 대신 누릅니다 (결제·삭제는 대신 누르지 않음)");
-  await tap(yes);
-  await confirmed;
-  ov.hideConfirm();
-  ov.clearHighlights();
-  q(".add-btn").click();
-  ov.setMood("happy", 3000);
-  await ezy("눌러 드렸어요. 바뀐 화면을 확인해 주세요.", { after: 500 });
+  prog("stuck");
+  hl("add");
+  await ezy("'주문 담기'만 누르시면 돼요. 제가 대신 눌러 드릴까요?", { yn: true, cheer: true, after: 400 });
+  cap(4, "<em>“네”</em> 하실 때만 대신 누릅니다");
+  await tap($("#bubble .yes"));
+  kid("add").classList.add("pressed");
+  await sleep(250);
+  mood("happy", 3000);
+  await ezy("눌러 드렸어요.", { after: 300 });
 
   // ⑤ 끼워 팔기 창
-  mark("upsell");
-  band(5, "끼워 팔기 창 — <em>권하지도, 말리지도</em> 않습니다");
-  await ezy("디저트를 500원 싸게 같이 드릴까 물어보는 창이에요. 더하시겠어요, 그냥 넘어갈까요?", {
-    targets: [q(".up-list"), q(".m-skip")], alert: "upsell", cheer: true,
-  });
+  frag("upsell");
+  prog("upsell");
+  cap(5, "끼워 팔기 창 — <em>권하지도, 말리지도</em> 않습니다");
+  hl("list", "skip");
+  await ezy("디저트를 500원 싸게 권하는 창이에요. 더하시겠어요?", { badge: ["➕ 추가 메뉴 권유", "amber"], cheer: true });
   await guest("안 살래요");
-  await ezy("네, 아래쪽 작은 글씨 '추가하지 않을래요'를 눌러 주세요.", { targets: [q(".m-skip")], user: "안 살래요" });
-  await tap(q(".m-skip"));
-  $("#guest").classList.remove("show");
-  await sleep(500);
-  mark("step");
-  band(2, "장바구니에 <em>말씀하신 그대로</em> 담겼어요");
-  await ezy("아이스 아메리카노 1잔이 담겼어요. 아래 '결제하기'를 눌러 주세요.", { targets: [q(".pay-btn")] });
-  await tap(q(".pay-btn"));
-  await sleep(500);
-  await ezy("드시고 가시면 '매장에서 먹어요', 가져가시면 '포장해 갈게요'를 눌러 주세요.", { targets: qa(".pl") });
-  await tap(q('.pl[data-arg="포장"]'));
-  await sleep(500);
+  hl("skip");
+  await ezy("아래쪽 작은 글씨 '추가하지 않을래요'를 눌러 주세요.");
+  await tap(kid("skip"));
+  hideGuest();
 
   // ⑥ 포인트 적립
-  mark("membership");
-  band(6, "적립 혜택도 빠뜨리지 않고, <em>고르는 건 손님</em>이");
-  await ezy("전화번호를 넣으시면 결제 금액의 5%가 쌓여요. 안 하시려면 맨 아래 '적립 안 함'을 눌러 주세요.", {
-    targets: [q(".pad"), q(".pt-skip")], alert: "membership", cheer: true,
-  });
-  await tap(q(".pt-skip"));
-  await sleep(500);
+  frag("point");
+  prog("membership");
+  cap(6, "적립 혜택도 알려 드리고, <em>고르는 건 손님</em>이");
+  hl("pad", "ptskip");
+  await ezy("번호를 넣으시면 5%가 쌓여요. 안 하시려면 맨 아래 '적립 안 함'을 눌러 주세요.", { badge: ["⭐ 적립 안내", "mint"], cheer: true });
+  await tap(kid("ptskip"));
 
   // ⑦ 결제 전 확인
-  mark("price");
-  band(7, "결제 전에 <em>주문을 한 번 더 확인</em>");
-  await ezy("주문하신 대로 맞아요. 아이스 아메리카노 1잔, 3,500원이에요. 결제하실 방법을 눌러 주세요.", {
-    targets: [q(".pay-grid")], alert: "price_check",
-  });
-  await tap(q('.pm[data-arg="card"]'));
-  await sleep(300);
-  band("", "결제는 손님이 직접 — 시연용이라 실제로 결제되지는 않습니다");
-  await ezy("카드를 기계 아래 투입구에 꽂아 주세요.", { after: 300 });
-  for (let i = 0; i < 60 && !q(".done"); i++) await sleep(100);
+  frag("pay");
+  prog("price");
+  cap(7, "결제 전에 <em>주문을 한 번 더 확인</em>");
+  hl("sum");
+  await ezy("주문하신 대로 맞아요. 아이스 아메리카노 1잔, 3,500원이에요.", { badge: ["🧾 결제 전 확인", "mint"] });
+  cap("", "결제는 손님이 직접 <em>(시연용이라 실제 결제는 없음)</em>");
+  await tap(kid("card"));
+  await sleep(500);
 
   // 완료
-  ov.setGoal("");
-  ov.setMood("happy", 4000);
-  for (const el of document.querySelectorAll(".ck")) el.classList.remove("now");
-  band("", "주문 끝 — <em>한 번 말하고, 끝까지 함께</em>");
-  await ezy("주문이 끝났어요. 음료가 나오면 주문번호로 불러 드린대요.", { after: 2500 });
+  frag("done");
+  goal("");
+  for (const el of document.querySelectorAll(".prog i")) el.classList.remove("now");
+  cap("", "주문 끝 — <em>한 번 말하고, 끝까지 함께</em>");
+  mood("happy", 4000);
+  await ezy("주문이 끝났어요.", { after: 1800 });
 }
 
 // ── 조작 ─────────────────────────────────────────
@@ -660,6 +787,7 @@ function toggleVoice() {
 }
 $("#btnPlay").onclick = () => setPaused(!paused);
 $("#btnVoice").onclick = toggleVoice;
+$("#btnBgm").onclick = toggleBgm;
 $("#btnFull").onclick = full;
 addEventListener("keydown", (e) => {
   if ($("#start")) return;
@@ -669,6 +797,7 @@ addEventListener("keydown", (e) => {
   else if (e.key.toLowerCase() === "r") { setPaused(false); go(0); }
   else if (e.key.toLowerCase() === "f") full();
   else if (e.key.toLowerCase() === "v") toggleVoice();
+  else if (e.key.toLowerCase() === "m") toggleBgm();
   showControls();
 });
 
